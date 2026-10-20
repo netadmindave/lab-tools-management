@@ -1,0 +1,13 @@
+# Manifest. Read without importing any code, so keep it to simple key = value lines.
+id = "__ADDON_ID__"                 # must equal the folder name; lower-case letters, digits, _
+name = "__ADDON_NAME__"
+type = "tool"                       # "tool" = one instrument · "module" = instruments + pages for one process
+version = "0.1.0"
+category = "Instruments"            # groups the add-on manager list
+description = "Template SCPI instrument over VISA (USB-TMC / GPIB / LAN). Replace with one line about yours."
+author = ""
+requires = ["pyvisa>=1.11"]         # pip requirements, installed automatically the first time the add-on loads
+depends = []                        # other add-ons that must load first, e.g. ["comb_lock"]
+optional = []                       # add-ons you use when present (shown in the manager only)
+labtools = ">=0.1"
+default_enabled = true

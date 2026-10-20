@@ -1,0 +1,10 @@
+id = "pm100usb"
+name = "Thorlabs PM100USB optical power meter"
+type = "tool"
+version = "1.0.0"
+category = "Meters"
+description = "Thorlabs PM100USB power meter console (USB, VISA SCPI): power in W and dBm, wavelength correction, auto range, averaging, zero, trend plot and CSV recording. Registers the \"power_meter\" capability."
+author = "Dave Smith"
+requires = ["pyvisa>=1.11"]
+labtools = ">=0.1"
+default_enabled = true

@@ -1,0 +1,10 @@
+id = "wbsg2"
+name = "20 GHz function generator (BG7TBL WB-SG2-20G)"
+type = "tool"
+version = "1.1.0"
+category = "Generators"
+description = "10 MHz – 20 GHz two-channel RF generator on an FTDI port (9600 baud $X* commands). Its probe is exclusive: other add-ons never talk to an FTDI port it claimed."
+author = "Dave Smith"
+requires = ["pyserial>=3.5"]
+labtools = ">=0.1"
+default_enabled = true

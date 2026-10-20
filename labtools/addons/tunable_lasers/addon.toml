@@ -1,0 +1,10 @@
+id = "tunable_lasers"
+name = "Tunable lasers · HP 8168D/E, JDSU SWS17101"
+type = "tool"
+version = "1.0.0"
+category = "Lasers"
+description = "HP 8168D and 8168E (GPIB) and JDSU SWS17101 (GPIB) tunable lasers: wavelength / frequency, power, output. One window per laser. Registers the \"tunable_laser\" capability."
+author = "Dave Smith"
+requires = ["pyvisa>=1.11"]
+labtools = ">=0.1"
+default_enabled = true

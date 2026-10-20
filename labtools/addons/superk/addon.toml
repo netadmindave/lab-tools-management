@@ -1,0 +1,10 @@
+id = "superk"
+name = "NKT SuperK COMPACT"
+type = "tool"
+version = "1.1.0"
+category = "Light sources"
+description = "Supercontinuum source on a CP210x port (NKT Interbus, read-only probe). Emission is forced off on connect and close; Safe standby turns it off."
+author = "Dave Smith"
+requires = ["pyserial>=3.5"]
+labtools = ">=0.1"
+default_enabled = true

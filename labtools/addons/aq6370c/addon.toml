@@ -1,0 +1,10 @@
+id = "aq6370c"
+name = "Yokogawa AQ6370C OSA"
+type = "tool"
+version = "1.1.0"
+category = "Analyzers"
+description = "Optical spectrum analyzer over GPIB. Registers the \"optical_spectrum\" capability (the laser scan can record its peak)."
+author = "Dave Smith"
+requires = ["pyvisa>=1.11"]
+labtools = ">=0.1"
+default_enabled = true

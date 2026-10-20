@@ -1,0 +1,10 @@
+id = "hp8563e"
+name = "HP 8563E spectrum analyzer"
+type = "tool"
+version = "1.1.0"
+category = "Analyzers"
+description = "9 kHz – 26.5 GHz analyzer over GPIB (HP-IB language, found with ID?/SER?). Registers the \"spectrum\" capability for the beat check and auto-tune."
+author = "Dave Smith"
+requires = ["pyvisa>=1.11"]
+labtools = ">=0.1"
+default_enabled = true

@@ -1,0 +1,10 @@
+id = "rigol_mho5104"
+name = "Rigol MHO5104 oscilloscope"
+type = "tool"
+version = "1.0.0"
+category = "Oscilloscopes"
+description = "Rigol MHO5104 over USB (VISA): scope window with capture, PC FFT, screen mirror, two-way settings sync, data and probe tabs, frequency monitor. Registers the \"scope\" capability."
+author = "Dave Smith"
+requires = ["pyvisa>=1.11"]
+labtools = ">=0.1"
+default_enabled = true

@@ -1,0 +1,10 @@
+id = "jds6600"
+name = "Low frequency function generator (Koolertron GH-CJDS66)"
+type = "tool"
+version = "1.1.0"
+category = "Generators"
+description = "Two-channel 60 MHz DDS generator (JDS6600 register protocol over CH340). Registers the \"function_generator\" capability."
+author = "Dave Smith"
+requires = ["pyserial>=3.5"]
+labtools = ">=0.1"
+default_enabled = true

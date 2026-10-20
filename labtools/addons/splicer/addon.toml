@@ -1,0 +1,10 @@
+id = "splicer"
+name = "Signal Fire fiber splicer"
+type = "tool"
+version = "1.0.0"
+category = "Splicers"
+description = "Signal Fire / Zhuoshi fiber splicer over Bluetooth LE (BLE serial bridge FFE0/FFE1). Fully local — no internet, no vendor cloud. Reads splice records and images, device info, fiber types, heater times, arc correction, sensors, electrodes, cleaver settings, alignment camera, and manages the device lock. CRC-16/MODBUS protocol reversed from the OEM Android app."
+author = "Dave Smith"
+requires = ["bleak>=0.22"]
+labtools = ">=0.1"
+default_enabled = true
