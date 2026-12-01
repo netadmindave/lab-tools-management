@@ -31,6 +31,8 @@ spans wider than 601 points, with its own plot.
 
 ## Optical spectrum analyzer · AQ6370C
 
+**Auto** runs the OSA's AUTO measurement: it finds the signal and sets center, span, reference level and resolution
+itself; the fields are updated from what it chose and the plot is auto-scaled. Wavelengths are always shown in nm.
 Sweeps and traces; **Analysis** tab: spectral width (threshold, envelope, RMS, peak RMS), notch, DFB-LD, FP-LD, LED,
 SMSR, power, PMD, WDM (OSNR), EDFA-NF, filter peak/bottom, WDM filter peak/bottom, colour — results in a named
 table (per channel for the WDM types), CSV export.
@@ -64,6 +66,18 @@ off on connect; the "Force emission OFF when this window closes" option is off b
 
 ## Fiber splicer · Signal Fire (Bluetooth)
 
-Local only — no internet. Splice records (download a range, details, CSV + raw image data), fiber programs
-(read, change, write back), heater, machine language. The vendor lock and firmware commands can't be sent.
-Close the phone app before connecting.
+Local only — no internet. Close the phone app before connecting (one connection at a time); find the splicer in
+Devices → Bluetooth LE (★ = likely splicer) or type its address.
+
+* **Records** — Read summary (splices done, unread, latest record number, machine number), then **Download the
+  newest N records**: the app reads backwards from the latest record through the splicer's 3499-slot ring. The
+  result line counts records, empty slots, unrecognised replies and errors; CSV plus raw image data. Each record
+shows date/time and the estimated loss; loss 0.99 dB is the splicer's marker for a failed splice and is shown as
+"failed", as in the vendor app. The machine number (e.g. `AI-9:W33R25074611`) gives the model and serial number.
+* **Fiber programs** — SM, MM, DS, NZ, BIF, CZ1, G654E, Auto: discharge center, splicing / pre-splice / dust-clean
+  voltage (mV) and time (ms), overlap (µm), cleave angle limit (°), focus and ARC calibration targets. Read,
+  change, write back (only the fields you change). Endface quality and align mode are shown, not written.
+* **Heater** and **machine language**.
+* **About** — what can and can't be sent, and a **raw log** of every byte exchanged (for diagnosis).
+
+The vendor lock and firmware commands can't be sent.

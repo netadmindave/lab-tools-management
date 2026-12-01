@@ -154,7 +154,9 @@ def test_devices_dialog_opens_and_finds_the_simulated_splicer(app, world, tmp_pa
     t = time.time()
     while dlg.ble_list.count() == 0 and time.time() - t < 5:
         _pump(app, 0.1)
-    assert dlg.ble_list.count() == 1 and "SignalFire" in dlg.ble_list.item(0).text()
+    first = dlg.ble_list.item(0).text()
+    assert dlg.ble_list.count() == 2 and first.startswith("★") and "AI-9" in first      # likely splicer first
+    assert not dlg.ble_list.item(1).text().startswith("★")
     dlg.close()
 
 
@@ -174,3 +176,38 @@ def test_chosen_10mhz_reference_is_applied_on_connect(app, world, tmp_path):
     assert win.hub.has("sa") and win.hub.device("sa").ext_ref() is True
     win.close()
     _pump(app, 0.3)
+
+
+def test_lan_addresses_and_section_scans(app, world, tmp_path):
+    """The Rigol on the LAN (not in VISA's own list) is found; each section scans alone and keeps the other."""
+    from labtools.gui.connections import ConnectionsDialog
+    rigol = world.visa_models["USB0::0x1AB1::0x0450::MHO5C283M0017::INSTR"]
+    world.add_visa("TCPIP::192.168.1.10::INSTR", rigol, listed=False)
+    s = Settings(tmp_path / "s.json", autosave=False)
+    s.set("addons.dirs", [])
+    dlg = ConnectionsDialog(None, s, simulated=True)
+    dlg.show()
+
+    def scan(only):
+        dlg.result_scan = dlg.result_scan if only else None
+        before = dlg.result_scan
+        dlg.rescan(only)
+        t = time.time()
+        while (dlg.result_scan is before) and time.time() - t < 20:
+            _pump(app, 0.1)
+
+    def col0(g):
+        t = dlg.tables[g]
+        return [t.item(r, 0).text() for r in range(t.rowCount())]
+    scan(None)
+    serial_before = col0("serial")
+    assert "TCPIP::192.168.1.10::INSTR" in col0("visa") and serial_before
+    scan("visa")                                               # VISA/LAN only: serial results kept
+    assert col0("serial") == serial_before and "TCPIP::192.168.1.10::INSTR" in col0("visa")
+    dlg.e_lan.setText("192.168.1.77")
+    dlg._lan_add()
+    assert "TCPIP::192.168.1.77::INSTR" in s.get("visa.lan_addresses")
+    dlg.e_lan.setText("not-an-ip")
+    dlg._lan_add()
+    assert "not an ip" in dlg.pill.text().lower()
+    dlg.close()

@@ -6,7 +6,7 @@ import time
 import numpy as np
 import pyqtgraph as pg
 from PySide6.QtCore import QTimer
-from PySide6.QtWidgets import QCheckBox, QHBoxLayout, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QSizePolicy, QCheckBox, QHBoxLayout, QVBoxLayout, QWidget
 
 from labtools.core.units import nm_to_thz
 from .driver import SENSITIVITIES
@@ -26,7 +26,8 @@ class OSAWindow(InstrumentWindow):
         self.seg_scale = W.Seg(["dBm", "Linear (W)"])
         self.seg_scale.setToolTip("Level scale on the OSA (:DISP:TRAC:Y1:SPAC LOG/LIN)")
         self.seg_scale.changed.connect(self.set_scale)
-        self.make_toolbar([("Single sweep + fetch", "primary", self.sweep), ("Repeat", "", self.repeat),
+        self.make_toolbar([("Auto", "primary", self.auto), ("Single sweep + fetch", "", self.sweep),
+                           ("Repeat", "", self.repeat),
                            ("Abort", "danger", lambda: self.call(lambda d: d.abort(), log="abort")),
                            ("Fetch trace", "", self.fetch), None, self.seg_scale, None,
                            ("Save trace CSV", "", self.save)])
@@ -38,7 +39,7 @@ class OSAWindow(InstrumentWindow):
         self.lin = False
 
         left = QVBoxLayout()
-        body.addLayout(left, 3)
+        body.addLayout(left, 1)                    # the trace takes the spare width
         self.pill_pk = W.Pill("peak —")
         self.seg_x = W.bind(settings, f"{k}.xaxis", W.Seg(["nm", "THz"]), 0)
         p = W.Panel("Trace A", self.pill_pk)
@@ -51,10 +52,11 @@ class OSAWindow(InstrumentWindow):
                                         pen=pg.mkPen(T.OK))
         self.band.setVisible(False)
         self.plot.addItem(self.band, ignoreBounds=True)
-        p.add(self.plot)
+        self.plot.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)   # fills the window
+        p.add(self.plot, 1)
         self.l_info = W.label("", "mono")
         p.add(self.l_info)
-        left.addWidget(p)
+        left.addWidget(p, 1)
         self.seg_x.changed.connect(lambda i: self._redraw())
 
         side = QWidget()
@@ -62,7 +64,7 @@ class OSAWindow(InstrumentWindow):
         sv = QVBoxLayout(side)
         sv.setContentsMargins(0, 0, 0, 0)
         sv.setSpacing(12)
-        body.addWidget(W.scroll(side), 2)
+        body.addWidget(W.scroll(side), 0)
         p = W.Panel("Sweep settings")
         self.e_c = W.bind(settings, f"{k}.center_nm", W.dspin(1550, 600, 1700, 3, 0.1, "nm"), 1550)
         self.e_s = W.bind(settings, f"{k}.span_nm", W.dspin(20, 0, 1100, 3, 1, "nm"), 20)
@@ -118,7 +120,9 @@ class OSAWindow(InstrumentWindow):
 
     def _labels(self):
         self.plot.set_labels("Power (W)" if self.lin else "Power (dBm)",
-                             "Frequency (Hz)" if self.seg_x.index() == 1 else "Wavelength (m)")
+                             "Frequency (THz)" if self.seg_x.index() == 1 else "Wavelength (nm)")
+        ax = self.plot.getAxis("bottom")
+        ax.enableAutoSIPrefix(False)                     # always nm (or THz), never µm
 
     def read(self):
         def done(s):
@@ -137,6 +141,23 @@ class OSAWindow(InstrumentWindow):
     def sweep(self):
         self.l_info.setText("sweeping…")
         self.call(lambda d: d.sweep_and_fetch(), self._show, log="single sweep")
+
+    def auto(self):
+        """AUTO measurement: the OSA finds the signal and sets center, span, reference level and resolution;
+        the fields are updated from what it chose and the plot is auto-scaled."""
+        self.l_info.setText("auto measurement… (the OSA is choosing its settings)")
+
+        def done(r):
+            s = r["settings"]
+            if isinstance(s.get("center_nm"), float):
+                self.e_c.setValue(s["center_nm"])
+            if isinstance(s.get("span_nm"), float):
+                self.e_s.setValue(s["span_nm"])
+            if isinstance(s.get("resolution_nm"), float):
+                W.set_combo_data(self.e_r, round(s["resolution_nm"], 3))
+            self._show(r["trace"])
+            self.plot.enableAutoRange()
+        self.call(lambda d: d.auto_measure(), done, log="auto measurement")
 
     def repeat(self):
         self.call(lambda d: d.repeat_sweep(), log="repeat sweep")
@@ -157,7 +178,7 @@ class OSAWindow(InstrumentWindow):
         amp = eng(p[i], "W") if self.lin else f"{p[i]:.2f} dBm"
         self.r_pk.set(f"{wl[i]:.4f} nm · {amp}")
         self.r_pkf.set(eng(nm_to_thz(wl[i]) * 1e12, "Hz", 8))
-        self.r_w.set(eng(width * 1e-9, "m", 4) if np.isfinite(width) else "—")
+        self.r_w.set(f"{width:.4f} nm" if np.isfinite(width) else "—")
         self.pill_pk.set(f"peak {wl[i]:.3f} nm", "ok")
         self.l_info.setText(f"{len(p)} points · {wl[0]:.3f}–{wl[-1]:.3f} nm")
         self.band.setVisible(len(above) > 1)
@@ -165,8 +186,8 @@ class OSAWindow(InstrumentWindow):
             self.band.setRegion(tuple(self._x(np.array([above[0], above[-1]]))))
 
     def _x(self, wl):
-        """Plot x in SI base units: metres, or hertz in THz mode (axis shows nm / THz prefixes)."""
-        return nm_to_thz(wl) * 1e12 if self.seg_x.index() == 1 else wl * 1e-9
+        """Plot x in nm (or THz in THz mode); no automatic prefixes."""
+        return nm_to_thz(wl) if self.seg_x.index() == 1 else wl
 
     def _redraw(self):
         if self.trace is None:

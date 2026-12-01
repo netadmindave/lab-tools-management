@@ -68,18 +68,44 @@ class SWS17101(Device):
             pass
 
     # ---- status-byte gated I/O -------------------------------------------------------
-    def query(self, cmd: str, settle: float = SETTLE_QUERY_S, ready_timeout: float = 2.0) -> Optional[str]:
+    # A reply that arrives after its query gave up stays in the laser's output buffer; the next query then
+    # sees "data ready" at once and reads that OLD reply (bench: every answer was the previous query's). So:
+    # drain anything waiting before writing (kept in ``drained`` as late replies), and never read blind.
+    drained: list = []
+
+    def _drain(self, max_n: int = 5) -> list:
+        got = []
+        for _ in range(max_n):
+            try:
+                if not (self.io.read_stb() & 0x01):
+                    break
+                r = self.io.read().strip()
+            except Exception:
+                break
+            if not r:
+                break
+            got.append(r)
+        return got
+
+    def query(self, cmd: str, settle: float = SETTLE_QUERY_S, ready_timeout: float = 3.0) -> Optional[str]:
         with self.io.lock:
+            self.drained = self._drain()
             self.io.write(cmd)
             time.sleep(settle)
             deadline = time.time() + ready_timeout
-            while time.time() < deadline:
+            ready = False
+            while True:
                 try:
                     if self.io.read_stb() & 0x01:
+                        ready = True
                         break
                 except Exception:
                     break
+                if time.time() >= deadline:
+                    break
                 time.sleep(0.05)
+            if not ready:
+                return None                            # a late reply is drained (and reported) next time
             try:
                 raw = self.io.read().strip()
             except VisaIOError:

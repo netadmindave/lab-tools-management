@@ -14,6 +14,11 @@ from labtools.gui import widgets as W
 from labtools.gui.windows.base import InstrumentWindow
 
 
+# common laser / telecom wavelengths for the wavelength-correction dropdown (nm)
+COMMON_WL_NM = (405, 450, 488, 515, 532, 633, 650, 780, 808, 850, 905, 980, 1030, 1064, 1310, 1480, 1490,
+                1550, 1577, 1625, 1650)
+
+
 class PowerMeterWindow(InstrumentWindow):
     ROLE = "powermeter"
     TITLE = "Optical power meter — Thorlabs PM100USB"
@@ -44,7 +49,12 @@ class PowerMeterWindow(InstrumentWindow):
         self.ck_auto = QCheckBox("Auto range")
         self.ck_auto.toggled.connect(lambda on: self.call(lambda d: d.set_autorange(on),
                                                           log=f"auto range {'ON' if on else 'OFF'}"))
-        p.add(W.hbox(W.field("Wavelength correction", self.e_wl),
+        self.c_wl = QComboBox()                         # common wavelengths; picking one sets it at once
+        self.c_wl.addItem("Common…", None)
+        for nm in COMMON_WL_NM:
+            self.c_wl.addItem(f"{nm:g} nm", nm)
+        self.c_wl.activated.connect(self._pick_wl)
+        p.add(W.hbox(W.field("Wavelength correction", self.e_wl), W.field("Common", self.c_wl),
                      W.button("Set", "primary", self.set_wl), self.ck_auto, None))
         self.c_range = QComboBox()
         self.c_range.activated.connect(lambda _i: self.set_range())
@@ -148,6 +158,18 @@ class PowerMeterWindow(InstrumentWindow):
             self.call(lambda d: d.set_range_w(r), log=f"range {eng(r, 'W', 3)}")
 
     # ---- actions ------------------------------------------------------------------------------------
+    def _pick_wl(self, i):
+        nm = self.c_wl.itemData(i)
+        self.c_wl.setCurrentIndex(0)
+        if nm is None:
+            return
+        lo, hi = self.e_wl.minimum(), self.e_wl.maximum()
+        if not lo <= nm <= hi:
+            self.l_head.setText(f"{nm:g} nm is outside this head's range ({lo:g}–{hi:g} nm)")
+            return
+        self.e_wl.setValue(float(nm))
+        self.set_wl()
+
     def set_wl(self):
         v = self.e_wl.value()
         self.call(lambda d: d.set_wavelength_nm(v), log=f"wavelength correction {v:g} nm")

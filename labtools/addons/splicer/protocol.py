@@ -107,6 +107,17 @@ def _u32(p, i): return (p[i] << 24) | (p[i + 1] << 16) | (p[i + 2] << 8) | p[i +
 
 
 # ---- records (Record_Version7.parseData; payload index = app split index − 5) -------------------------
+def parse_handshake(p: bytes) -> str:
+    """0x35 reply: the machine number as ASCII, e.g. "AI-9:W33R25074611" (model:serial; bench-verified)."""
+    return bytes(p).split(b"\x00")[0].decode("ascii", "replace").strip()
+
+
+def split_machine_no(m: str):
+    """"AI-9:W33R25074611" → ("AI-9", "W33R25074611")."""
+    model, _, serial = (m or "").partition(":")
+    return (model.strip(), serial.strip()) if serial else ("", model.strip())
+
+
 def parse_summary(p: bytes) -> Dict[str, int]:
     return {"welds_done": _u32(p, 0), "unread": _u32(p, 4)} if len(p) >= 8 else {}
 
@@ -116,15 +127,19 @@ def parse_latest(p: bytes) -> int:
 
 
 def parse_record(p: bytes) -> Optional[Dict[str, Any]]:
-    """0x23 reply. A 1-byte reply (0x55) means no record. The last two bytes are 'image follows' and
-    the record's id (BackgroundReadWeldData.receivedMsg 0x23)."""
-    if len(p) < 73:
+    """0x23 reply: 71 bytes (bench-verified on an AI-9). A 1-byte reply (0x55) means an empty slot. The last two
+    bytes are 'image follows' and the record id (ReadRecordAct 0x23); bytes 68-69 are the image length.
+    Loss: raw ÷ 100 dB; raw 99 (0.99 dB) is the app's marker for a failed splice (RecordListAct shows "failed")."""
+    if len(p) < 71:
         return None
     raw_loss = p[7]
+    failed = raw_loss == 99
     rec = {
         "datetime": f"20{p[0]:02d}-{p[1]:02d}-{p[2]:02d} {p[3]:02d}:{p[4]:02d}:{p[5]:02d}",
-        "success": p[6],
-        "loss_db": raw_loss / 100.0,              # the app: value < 1 kept, else ÷100 (integer field)
+        "result": "failed" if failed else "OK",
+        "success": 0 if failed else 1,
+        "status_byte": p[6],
+        "loss_db": None if failed else raw_loss / 100.0,
         "left_angle": p[8], "right_angle": p[9], "included_angle": p[10],   # raw, as the app shows them
         "end_face_quality": p[11],
     }
@@ -150,25 +165,31 @@ def parse_image_chunk(p: bytes) -> Optional[Tuple[int, int, bytes]]:
 
 
 # ---- fiber program (FiberTypeAct.J / save) -----------------------------------------------------------
-PROGRAM_FIELDS = [   # (key, label, payload index, scale, lo, hi)  value = byte × scale
-    ("splice_voltage", "Splicing voltage", 2, 10, 10, 2250),
-    ("splice_time", "Splicing time", 3, 100, 100, 10000),
-    ("pre_voltage", "Pre-splice voltage", 4, 10, 10, 700),
-    ("pre_time", "Pre-splice time", 5, 10, 10, 1000),
-    ("clean_voltage", "Dust clean voltage", 6, 10, 10, 700),
-    ("clean_time", "Dust clean time", 7, 10, 10, 1000),
-    ("overlap", "Splicing overlap", 8, 1, 0, 100),
-    ("cleave_angle_max", "Cleave angle upper limit", 9, 0.1, 0, 10),
-    ("focus_target", "Focus target value", 12, 1, 20, 70),
-    ("arc_cal_target", "ARC calibration target", 13, 1, 50, 200),
+PROGRAM_FIELDS = [   # (key, label, payload index, scale, lo, hi, unit)  value = byte × scale
+    # units and scaling confirmed against the app's Parameter Settings screen (SM: 930 mV, 3000 ms, 8 µm, 3°)
+    ("splice_voltage", "Splicing voltage", 2, 10, 10, 2250, "mV"),
+    ("splice_time", "Splicing time", 3, 100, 100, 10000, "ms"),
+    ("pre_voltage", "Pre-splice voltage", 4, 10, 10, 700, "mV"),
+    ("pre_time", "Pre-splice time", 5, 10, 10, 1000, "ms"),
+    ("clean_voltage", "Dust clean voltage", 6, 10, 10, 700, "mV"),
+    ("clean_time", "Dust clean time", 7, 10, 10, 1000, "ms"),
+    ("overlap", "Splicing overlap", 8, 1, 0, 100, "µm"),
+    ("cleave_angle_max", "Cleave angle upper limit", 9, 0.1, 0, 10, "°"),
+    ("focus_target", "Focus target value", 12, 1, 20, 70, ""),
+    ("arc_cal_target", "ARC calibration target", 13, 1, 50, 200, ""),
 ]
+# programs 0-7 in the order of the app's Fiber Type screen
+PROGRAM_NAMES = ["SM", "MM", "DS", "NZ", "BIF", "CZ1", "G654E", "Auto"]
+ENDFACE = {0: "Normal", 1: "Standard", 2: "Precise"}         # byte 10 (1 = Standard bench-verified; read only)
+ALIGN = {0: "Core align", 1: "Cladding align"}                # byte 11 (1 = Cladding bench-verified; read only)
+RING = 3499                                                   # record slots; the app wraps negative numbers
 
 
 def parse_program(p: bytes) -> Optional[Dict[str, Any]]:
     if len(p) < 16:
         return None
     d = {"program": p[0], "mode_a": p[10], "mode_b": p[11], "byte15": p[15], "_raw": bytes(p[:16])}
-    for key, _l, i, scale, _lo, _hi in PROGRAM_FIELDS:
+    for key, _l, i, scale, _lo, _hi, _u in PROGRAM_FIELDS:
         d[key] = round(p[i] * scale, 1) if scale < 1 else p[i] * scale
     b = p[14]                                     # discharge center: bit 7 = sign, ±320
     d["discharge_center"] = 320 + (b & 0x7F) if not b & 0x80 else 320 - (b & 0x7F)
@@ -178,7 +199,7 @@ def parse_program(p: bytes) -> Optional[Dict[str, Any]]:
 def program_payload(raw: bytes, changes: Dict[str, Any]) -> bytes:
     """16-byte write = the read block with ``changes`` applied (range-checked like the app)."""
     out = bytearray(raw[:16])
-    for key, label, i, scale, lo, hi in PROGRAM_FIELDS:
+    for key, label, i, scale, lo, hi, _u in PROGRAM_FIELDS:
         if key in changes:
             v = float(changes[key])
             if not lo <= v <= hi:

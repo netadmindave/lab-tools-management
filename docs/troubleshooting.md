@@ -25,7 +25,11 @@ with Thorlabs' driver switcher.
 **PM100USB ignores a wavelength.** Outside the head's range the meter refuses it; the log shows the meter's
 message and the head panel shows the head's range.
 
-**Splicer not found over Bluetooth.** Close the phone app (one connection at a time) and scan again.
+**Splicer not found over Bluetooth.** Close the phone app (one connection at a time) and scan again. The splicer
+often doesn't advertise its serial service, so the list shows every device in range; ★ marks likely splicers
+(names like AI-9 / AI8 / AI10X, or the FFE0 service). If it has an unexpected name, pick it from the list or type
+its Bluetooth address (from the QR code on the machine, or its Bluetooth screen) and press "Connect address".
+A device without the FFE0/FFE1 serial service is reported as "isn't the splicer".
 
 **HP 8563E "External 10 MHz" doesn't stick.** A preset sets it back to internal; "Re-apply after a preset" (on by
 default) re-selects it, and the reference you chose is applied whenever the analyzer connects.

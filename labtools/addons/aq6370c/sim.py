@@ -65,7 +65,13 @@ class AQ6370Model(SCPIModel):
         if u == ":SENS:SENS?":
             return str({"NHLD": 0, "NAUT": 1, "MID": 2, "HIGH1": 3, "HIGH2": 4, "HIGH3": 5, "NORM": 6}.get(self.sens, 1))
         if u == ":SENS:SWE:POIN?": return str(self.n)
-        if u == ":STAT:OPER:EVEN?": return "1"
+        if u == ":STAT:OPER:EVEN?":
+            ev, self.auto_done = (17 if getattr(self, "auto_done", False) else 1), False   # bit 4: auto sweep done
+            return str(ev)
+        if u == ":INIT" and str(self.opt.get(":INIT:SMOD")).upper() in ("AUTO", "3"):
+            self.s = 10e-9                                   # AUTO: the OSA picks a span around the signal
+            self.auto_done = True
+            return None
         wl = np.linspace(self.c - self.s / 2, self.c + self.s / 2, self.n)
         if u.startswith(":TRAC:DATA:X?"): return ",".join(f"{x:.6E}" for x in wl)
         if u.startswith(":TRAC:DATA:Y?"):

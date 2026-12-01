@@ -142,11 +142,15 @@ class ConnectionsDialog(QDialog):
             if g == "ble":
                 self._ble_host = rv
             else:
-                rv.addWidget(W.label("WHAT THE SCAN FOUND", "lbl"))
+                scan_b = W.button("Scan COM ports" if g == "serial" else "Scan GPIB / VISA / LAN",
+                                  slot=lambda only=g: self.rescan(only))
+                rv.addLayout(W.hbox(W.label("WHAT THE SCAN FOUND", "lbl"), None, scan_b))
                 t = W.table(["Port", "Bus", "Identified as", "How", "Serial", "Role", "Status"], 0)
                 t.setMinimumHeight(200)
                 self.tables[g] = t
                 rv.addWidget(t, 1)
+                if g == "visa":
+                    rv.addLayout(self._lan_row())
             h.addWidget(left, 5)
             h.addWidget(right, 7)
             p.add(h)
@@ -199,17 +203,64 @@ class ConnectionsDialog(QDialog):
     def options(self) -> ScanOptions:
         return ScanOptions(skip_bluetooth=self.o_bt.isChecked(), visa=self.o_visa.isChecked(),
                            scanners={n: c.isChecked() for n, c in self.o_scan.items()},
-                           probe_exclusive_ports=self.o_ftdi.isChecked())
+                           probe_exclusive_ports=self.o_ftdi.isChecked(),
+                           extra_visa=tuple(discovery.lan_addresses(self.settings)))
 
-    def rescan(self):
-        self.pill.set("scanning…", "warn")
+    # ---- LAN addresses (VISA doesn't list LAN instruments by itself) ------------------------------
+    def _lan_row(self):
+        from PySide6.QtWidgets import QComboBox, QLineEdit
+        self.e_lan = QLineEdit()
+        self.e_lan.setPlaceholderText("IP address, e.g. 192.168.1.10  ·  LAN–GPIB gateway: 192.168.1.20,gpib0,5")
+        self.e_lan.returnPressed.connect(self._lan_add)
+        self.c_lan = QComboBox()
+        self._lan_fill()
+        return W.hbox(W.label("LAN", "lbl"), self.e_lan, W.button("Add + scan", slot=self._lan_add),
+                      self.c_lan, W.button("Remove", slot=self._lan_remove))
+
+    def _lan_fill(self):
+        self.c_lan.clear()
+        for a in discovery.lan_addresses(self.settings):
+            self.c_lan.addItem(a)
+        self.c_lan.setToolTip("Probed on every GPIB / VISA scan")
+
+    def _lan_add(self):
+        res = discovery.lan_resource(self.e_lan.text())
+        if res is None:
+            self.pill.set("not an IP address (e.g. 192.168.1.10) or a VISA resource", "warn")
+            return
+        cur = discovery.lan_addresses(self.settings)
+        if res not in cur:
+            self.settings.set("visa.lan_addresses", cur + [res])
+        self.e_lan.clear()
+        self._lan_fill()
+        self.rescan("visa")
+
+    def _lan_remove(self):
+        a = self.c_lan.currentText()
+        self.settings.set("visa.lan_addresses", [x for x in discovery.lan_addresses(self.settings) if x != a])
+        self._lan_fill()
+
+    def rescan(self, only=None):
+        """only = "serial" / "visa": scan that bus alone and keep the other section's results."""
+        self.pill.set("scanning…" if only is None else f"scanning {'COM ports' if only == 'serial' else 'GPIB / VISA / LAN'}…",
+                      "warn")
         self.b_connect.setEnabled(False)
         opts = self.options()
+        if only is not None:
+            opts.serial, opts.visa = only == "serial", only == "visa"
+            if only == "visa":
+                opts.scanners = {n: False for n in opts.scanners}
+        prev = self.result_scan
 
         def run():
             try:
                 res = discovery.scan_all(opts, progress=self.bridge.progress.emit,
                                          already_open=self.already_open)
+                if only is not None and prev is not None and not isinstance(prev, Exception):
+                    keep = lambda lst: [f for f in lst if self._bus_group(f.address) != only]
+                    res.found = keep(prev.found) + res.found
+                    res.unknown = keep(prev.unknown) + res.unknown
+                    res.skipped = keep(prev.skipped) + res.skipped
                 discovery.assign_roles(res, self.settings.get("roles", {}))
             except Exception as e:
                 res = e
@@ -493,9 +544,18 @@ class ConnectionsDialog(QDialog):
         box = QWidget()
         bv = QVBoxLayout(box)
         bv.setContentsMargins(0, 0, 0, 0)
-        bv.addWidget(W.label("BLUETOOTH DEVICES IN RANGE", "lbl"))
+        bv.addWidget(W.label("BLUETOOTH DEVICES IN RANGE  ·  ★ = likely the splicer", "lbl"))
         bv.addWidget(self.ble_list)
         bv.addLayout(W.hbox(self.b_ble_scan, self.b_ble_conn, None))
+        from PySide6.QtWidgets import QLineEdit
+        self.e_ble_mac = QLineEdit()
+        self.e_ble_mac.setPlaceholderText("or type its address, e.g. A4:C1:38:12:34:56")
+        self.e_ble_mac.setText((self.settings.get("roles", {}) or {}).get("splicer", {}).get("address", "")
+                               if isinstance((self.settings.get("roles", {}) or {}).get("splicer"), dict) else "")
+        bv.addLayout(W.hbox(self.e_ble_mac, W.button("Connect address", slot=self._ble_connect_mac)))
+        bv.addWidget(W.label("The splicer often doesn't advertise its serial service, so every device is listed; "
+                             "names like AI-9 / AI8 are the vendor's. Close the phone app first (one connection "
+                             "at a time).", "hint", wrap=True))
         (self._ble_host.addWidget(box) if self._ble_host is not None else self.layout().addWidget(box))
         self._ble_devices = []
         self.bridge.ble.connect(self._ble_listed)
@@ -511,7 +571,10 @@ class ConnectionsDialog(QDialog):
                 w = _w.get_world()
                 if w is not None and getattr(w, "splicer", None) is not None:
                     from labtools_addons.splicer.sim import SIM_ADDRESS
-                    devs = [{"address": SIM_ADDRESS, "name": "SignalFire (simulated)", "rssi": -50}]
+                    devs = [{"address": SIM_ADDRESS, "name": "AI-9 (simulated)", "rssi": -50, "ffe0": False,
+                             "likely": True},
+                            {"address": "11:22:33:44:55:66", "name": "Headphones", "rssi": -70, "ffe0": False,
+                             "likely": False}]
                 else:
                     from labtools_addons.splicer.driver import scan
                     devs = scan(6.0)
@@ -532,9 +595,28 @@ class ConnectionsDialog(QDialog):
             devs = []
         self._ble_devices = devs
         for d in devs:
-            self.ble_list.addItem(f"{d['name'] or 'unnamed'}   {d['address']}   {d.get('rssi', '?')} dBm")
+            mark = "★ " if d.get("likely") else "   "
+            svc = "  · serial service" if d.get("ffe0") else ""
+            self.ble_list.addItem(f"{mark}{d['name'] or '(no name)'}   {d['address']}   {d.get('rssi', '?')} dBm{svc}")
+        if devs and devs[0].get("likely"):
+            self.ble_list.setCurrentRow(0)
         if not devs:
-            self.pill.set("No splicer found: is it on, in range, and not connected to the phone app?", "warn")
+            self.pill.set("No Bluetooth devices found: is Bluetooth on, and the splicer on and in range?", "warn")
+        elif not any(d.get("likely") for d in devs):
+            self.pill.set(f"{len(devs)} Bluetooth devices, none looks like the splicer: pick it by name or "
+                          "type its address", "warn")
+
+    def _ble_connect_mac(self):
+        a = self.e_ble_mac.text().strip().upper()
+        import re
+        if not (re.fullmatch(r"([0-9A-F]{2}:){5}[0-9A-F]{2}", a) or a.startswith("SIM:")):
+            self.pill.set("address format: six pairs of hex digits, e.g. A4:C1:38:12:34:56", "warn")
+            return
+        self._ble_devices = [{"address": a, "name": "", "rssi": None}]
+        self.ble_list.clear()
+        self.ble_list.addItem(f"   {a}")
+        self.ble_list.setCurrentRow(0)
+        self._ble_connect()
 
     def _ble_connect(self):
         row = self.ble_list.currentRow()

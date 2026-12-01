@@ -34,8 +34,21 @@ class BleakTransport:
 
         async def go():
             await self.client.connect()
+            if self.client.services.get_characteristic(P.CHAR_UUID) is None:
+                found = sorted(str(sv.uuid) for sv in self.client.services)
+                await self.client.disconnect()
+                raise SplicerError(f"connected to {address}, but it has no FFE0/FFE1 serial service, so it isn't "
+                                   f"the splicer (services: {', '.join(found) or 'none'})")
             await self.client.start_notify(P.CHAR_UUID, lambda _c, d: self.on_data(bytes(d)))
-        self._run(go(), timeout + 5)
+        try:
+            self._run(go(), timeout + 5)
+        except SplicerError:
+            self.loop.call_soon_threadsafe(self.loop.stop)
+            raise
+        except Exception as e:
+            self.loop.call_soon_threadsafe(self.loop.stop)
+            raise SplicerError(f"couldn't connect to {address}: {e or type(e).__name__} — is the splicer on, in "
+                               f"range, and not connected to the phone app?") from e
 
     def _run(self, coro, timeout=10.0):
         return self._asyncio.run_coroutine_threadsafe(coro, self.loop).result(timeout)
@@ -69,12 +82,33 @@ class Splicer:
         self._q: Dict[int, collections.deque] = collections.defaultdict(collections.deque)
         self._cv = threading.Condition()
         self._io = threading.Lock()                # one exchange at a time
+        self.raw = collections.deque(maxlen=600)      # every frame sent / received (hex), for diagnosis
+        self.raw_cb: Optional[Callable[[str], None]] = None
+        self.machine_no = ""
+        self._hs = False
         self.t = transport or BleakTransport(address)
         self.t.on_data = self._on_data
 
     # ---- plumbing ------------------------------------------------------------------------------------
+    def _raw(self, text: str) -> None:
+        line = f"{time.strftime('%H:%M:%S')} {text}"
+        self.raw.append(line)
+        if self.raw_cb is not None:
+            try:
+                self.raw_cb(line)
+            except Exception:
+                pass
+
+    def _send(self, frame: bytes) -> None:
+        self._raw("→ " + frame.hex(" "))
+        self.t.send(frame)
+
     def _on_data(self, chunk: bytes) -> None:
+        self._raw("← " + bytes(chunk).hex(" "))
+        bad = self._reader.bad
         frames = self._reader.feed(chunk)
+        if self._reader.bad != bad:
+            self._raw(f"(dropped {self._reader.bad - bad} frame(s) with a bad CRC or trailer)")
         if frames:
             with self._cv:
                 for cmd, data in frames:
@@ -101,7 +135,7 @@ class Splicer:
         frame = P.build(cmd, data)                 # raises NotAllowed for anything not traced
         with self._io:
             self._clear(reply)
-            self.t.send(frame)
+            self._send(frame)
             r = self._wait(reply, timeout)
         if r is None:
             raise SplicerError(f"no 0x{reply:02X} reply to 0x{cmd:02X} within {timeout:g} s")
@@ -110,26 +144,52 @@ class Splicer:
     def close(self) -> None:
         self.t.close()
 
+    # ---- settings live on the window's own tabs: no generic option list --------------------------------
+    def options(self):
+        return []
+
+    def read_options(self, opts=None):
+        return {}
+
     # ---- identity / poll -----------------------------------------------------------------------------
     def identify(self) -> Identity:
-        return Identity(self.KIND, model="Signal Fire splicer", serial=self.address, raw=self.address)
+        try:
+            self.handshake()
+        except SplicerError:
+            pass
+        model, serial = P.split_machine_no(self.machine_no)
+        return Identity(self.KIND, model=f"Signal Fire {model}".strip() if model else "Signal Fire splicer",
+                        serial=serial or self.address, raw=self.machine_no or self.address)
 
     def poll(self) -> Dict[str, Any]:
         return self.summary()
 
     # ---- records -------------------------------------------------------------------------------------
-    def handshake(self) -> bytes:
-        """0x35 as the app sends it before reading; the reply is shown raw (its meaning wasn't traced)."""
-        with self._io:
-            self.t.send(P.build(0x35))
-        time.sleep(0.3)
-        return b""
+    def handshake(self) -> str:
+        """0x35, as the app sends it before reading anything (ReadRecordAct). The reply is the machine number."""
+        r = self.request(0x35, reply=0x35, timeout=3.0)
+        self.machine_no = P.parse_handshake(r)
+        self._hs = True
+        return self.machine_no
+
+    def _session(self):
+        if not self._hs:
+            try:
+                self.handshake()
+            except SplicerError:
+                self._hs = True                          # no reply: carry on, the reads report what happens
 
     def summary(self) -> Dict[str, int]:
+        self._session()
         return P.parse_summary(self.request(0x25))
 
     def latest_record(self) -> int:
-        return P.parse_latest(self.request(0x49))
+        self._session()
+        r = self.request(0x49)
+        n = P.parse_latest(r)
+        if n < 0:
+            raise SplicerError(f"latest-record reply unusable: {bytes(r).hex(' ') or 'empty'}")
+        return n
 
     def record(self, number: int, with_image: bool = True, timeout: float = 8.0) -> Optional[Dict[str, Any]]:
         """Read one record by number. Image chunks (0x22) that follow are collected as a raw blob: the app
@@ -137,13 +197,15 @@ class Splicer:
         frame = P.build(0x4A, bytes([(number >> 8) & 0xFF, number & 0xFF]))
         with self._io:
             self._clear(0x23, 0x22)
-            self.t.send(frame)
+            self._send(frame)
             body = self._wait(0x23, timeout)
             if body is None:
                 raise SplicerError(f"record {number}: no reply")
             rec = P.parse_record(body)
             if rec is None:
-                return None
+                if len(body) <= 1:
+                    return None                          # empty slot (the splicer answers 55)
+                return {"number": number, "unrecognised": True, "length": len(body), "raw": bytes(body).hex(" ")}
             rec["number"] = number
             if with_image and rec["has_image"]:
                 parts, total = {}, None
@@ -158,6 +220,32 @@ class Splicer:
                         parts[idx] = data
                 rec["image_raw"] = b"".join(parts[k] for k in sorted(parts))
         return rec
+
+    def records_last(self, count: int, with_images=False, progress=None, stop=None) -> Dict[str, Any]:
+        """The newest ``count`` records, walking back from the latest record number through the ring of
+        RING slots (as the app does). Returns {"records", "empty", "unrecognised", "errors", "latest"}."""
+        self._session()
+        latest = self.latest_record()
+        out = {"latest": latest, "records": [], "empty": 0, "unrecognised": 0, "errors": 0}
+        for k in range(max(0, int(count))):
+            if stop is not None and stop.is_set():
+                break
+            n = latest - k
+            if n < 0:
+                n += P.RING
+            try:
+                r = self.record(n, with_images)
+            except SplicerError as e:
+                r = {"number": n, "error": str(e)}
+            if r is None:
+                out["empty"] += 1
+            else:
+                out["unrecognised"] += 1 if r.get("unrecognised") else 0
+                out["errors"] += 1 if r.get("error") else 0
+                out["records"].append(r)
+            if progress:
+                progress(k + 1, count)
+        return out
 
     def records(self, first: int, last: int, with_images=False, progress=None, stop=None) -> List[Dict[str, Any]]:
         out = []
@@ -209,13 +297,24 @@ class Splicer:
     def set_language(self, code: int) -> Dict[str, Any]:
         cur = self.language()
         with self._io:                             # the app doesn't wait for a reply to 0x12
-            self.t.send(P.build(0x12, P.language_payload(cur["_raw"], code)))
+            self._send(P.build(0x12, P.language_payload(cur["_raw"], code)))
         time.sleep(0.5)
         return self.language()
 
 
-def scan(timeout: float = 6.0) -> List[Dict[str, Any]]:
-    """BLE scan for the splicer's serial-bridge service. Run it off the GUI thread."""
+# Names the vendor app's firmware uses (AI8 / AI9 / AI10X / AI-X2 …) and other likely ones
+import re as _re
+LIKELY_NAME = _re.compile(r"^(AI[-_ ]?\w*|SIGNAL ?FIRE.*|SF[-_ ]?\w*|ZS[-_ ]?\w*|SPLIC.*|FUSION.*)$", _re.I)
+
+
+def likely_splicer(name: str, service_uuids) -> bool:
+    """The vendor app finds the splicer by MAC or name, not by an advertised service (the BLE serial bridge
+    often doesn't advertise FFE0), so both count."""
+    return P.SERVICE_UUID in [u.lower() for u in (service_uuids or [])] or bool(LIKELY_NAME.match(name or ""))
+
+
+def scan(timeout: float = 8.0) -> List[Dict[str, Any]]:
+    """Every BLE device in range (named ones), likely splicers first. Run it off the GUI thread."""
     import asyncio
     from bleak import BleakScanner
 
@@ -223,9 +322,12 @@ def scan(timeout: float = 6.0) -> List[Dict[str, Any]]:
         found = await BleakScanner.discover(timeout=timeout, return_adv=True)
         out = []
         for addr, (dev, adv) in found.items():
-            uuids = [u.lower() for u in (adv.service_uuids or [])]
-            if P.SERVICE_UUID in uuids:
-                out.append({"address": dev.address, "name": dev.name or adv.local_name or "", "rssi": adv.rssi})
+            name = dev.name or adv.local_name or ""
+            uuids = adv.service_uuids or []
+            out.append({"address": dev.address, "name": name, "rssi": adv.rssi,
+                        "ffe0": P.SERVICE_UUID in [u.lower() for u in uuids],
+                        "likely": likely_splicer(name, uuids)})
+        out.sort(key=lambda d: (not d["likely"], not d["name"], -(d["rssi"] or -999)))
         return out
     loop = asyncio.new_event_loop()
     try:

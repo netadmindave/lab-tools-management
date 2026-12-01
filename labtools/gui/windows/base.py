@@ -89,8 +89,9 @@ class InstrumentWindow(QMainWindow):
         self.v.addWidget(W.scroll(body))
         return bv
 
-    def add_tabs(self, main, setup_intro: str = "", extra=()):
-        """Main controls in a "Control" tab and every driver option in a "Setup" tab."""
+    def add_tabs(self, main, setup_intro: str = "", extra=(), setup: bool = True):
+        """Main controls in a "Control" tab and every driver option in a "Setup" tab (setup=False: no Setup tab,
+        for instruments whose settings live on their own tabs)."""
         from PySide6.QtWidgets import QTabWidget
         if not hasattr(self, "conn_pill"):
             self.make_toolbar()                           # every window gets Connect / Disconnect
@@ -103,14 +104,15 @@ class InstrumentWindow(QMainWindow):
         tabs.addTab(w, "Control")
         for title, widget in extra:
             tabs.addTab(widget, title)
-        self.options_panel = OptionsPanel(self.hub, self.ROLE, intro=setup_intro or
-                                          "Every setting the instrument exposes over the bus. Changes are written "
-                                          "immediately and read back.")
-        holder = QWidget()
-        hv = QVBoxLayout(holder)
-        hv.setContentsMargins(16, 14, 16, 16)
-        hv.addWidget(self.options_panel)
-        tabs.addTab(W.scroll(holder), "Setup (all options)")
+        if setup:
+            self.options_panel = OptionsPanel(self.hub, self.ROLE, intro=setup_intro or
+                                              "Every setting the instrument exposes over the bus. Changes are "
+                                              "written immediately and read back.")
+            holder = QWidget()
+            hv = QVBoxLayout(holder)
+            hv.setContentsMargins(16, 14, 16, 16)
+            hv.addWidget(self.options_panel)
+            tabs.addTab(W.scroll(holder), "Setup (all options)")
         self.tabs = tabs
         self.v.addWidget(tabs, 1)
         k = f"ui.windows.{self.ROLE}.tab"

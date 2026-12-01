@@ -1,15 +1,17 @@
 # API reference — `labtools`
 
-Generated from the source by importing every module: each public class, function and method with its signature and the first paragraph of its docstring. Built-in add-ons are listed under `labtools_addons.<id>`, the name scripts import them by (after the add-on loader has run, e.g. via `labtools.discovery.connect_all()` or `labtools.addonkit.load_enabled()`).
+Generated from the source by `tools/gen_api_reference.py`: each public class, function and method with its signature and the first paragraph of its docstring. Built-in add-ons are listed under `labtools_addons.<id>`, the name scripts import them by (after the add-on loader has run, e.g. via `labtools.discovery.connect_all()` or `labtools.addonkit.load_enabled()`).
 
 ## Modules
 
+- [`labtools.addonkit`](#labtoolsaddonkit)
 - [`labtools.addonkit.api`](#labtoolsaddonkitapi)
 - [`labtools.addonkit.installer`](#labtoolsaddonkitinstaller)
 - [`labtools.addonkit.loader`](#labtoolsaddonkitloader)
 - [`labtools.addonkit.manifest`](#labtoolsaddonkitmanifest)
 - [`labtools.addonkit.registry`](#labtoolsaddonkitregistry)
 - [`labtools.cli`](#labtoolscli)
+- [`labtools.core`](#labtoolscore)
 - [`labtools.core.base`](#labtoolscorebase)
 - [`labtools.core.claims`](#labtoolscoreclaims)
 - [`labtools.core.options`](#labtoolscoreoptions)
@@ -19,6 +21,7 @@ Generated from the source by importing every module: each public class, function
 - [`labtools.datafile`](#labtoolsdatafile)
 - [`labtools.discovery`](#labtoolsdiscovery)
 - [`labtools.dsp`](#labtoolsdsp)
+- [`labtools.gui`](#labtoolsgui)
 - [`labtools.gui.addon_manager`](#labtoolsguiaddon_manager)
 - [`labtools.gui.app`](#labtoolsguiapp)
 - [`labtools.gui.cards`](#labtoolsguicards)
@@ -27,17 +30,16 @@ Generated from the source by importing every module: each public class, function
 - [`labtools.gui.main_window`](#labtoolsguimain_window)
 - [`labtools.gui.options_panel`](#labtoolsguioptions_panel)
 - [`labtools.gui.page_base`](#labtoolsguipage_base)
+- [`labtools.gui.pages`](#labtoolsguipages)
 - [`labtools.gui.pages.overview`](#labtoolsguipagesoverview)
 - [`labtools.gui.plots`](#labtoolsguiplots)
 - [`labtools.gui.reference_panel`](#labtoolsguireference_panel)
 - [`labtools.gui.theme`](#labtoolsguitheme)
 - [`labtools.gui.widgets`](#labtoolsguiwidgets)
+- [`labtools.gui.windows`](#labtoolsguiwindows)
 - [`labtools.gui.windows.base`](#labtoolsguiwindowsbase)
 - [`labtools.gui.worker`](#labtoolsguiworker)
 - [`labtools.settings`](#labtoolssettings)
-- [`labtools.sim.base`](#labtoolssimbase)
-- [`labtools.sim.fakeio`](#labtoolssimfakeio)
-- [`labtools.sim.world`](#labtoolssimworld)
 - [`labtools_addons.aq6370c`](#labtools_addonsaq6370c)
 - [`labtools_addons.aq6370c.driver`](#labtools_addonsaq6370cdriver)
 - [`labtools_addons.aq6370c.sim`](#labtools_addonsaq6370csim)
@@ -81,188 +83,168 @@ Generated from the source by importing every module: each public class, function
 - [`labtools_addons.wbsg2.sim`](#labtools_addonswbsg2sim)
 - [`labtools_addons.wbsg2.window`](#labtools_addonswbsg2window)
 
+## `labtools.addonkit`
+
+labtools add-on system.
+
+
 ## `labtools.addonkit.api`
 
 The object every add-on's ``register(api)`` receives.
 
-```python
-from labtools.addonkit import api
-```
+### class `AddonAPI(info, registry=…)`
 
-### class `AddonAPI(info, registry=Registry(addons={aq6370c: AddonInfo(id=aq6370c, name=Yokogawa AQ6370C OSA, path=PosixPath('/home/claude/w/labtools/labtools/addons/aq6370c'), version='1.1.0', type=tool, category=Analyzers, description='Optical spectrum analyzer over GPIB. Registers the "optical_spectrum" capability (the laser scan can record its peak).', author=Dave Smith, requires=['pyvisa>=1.11'], depends=[], optional=[], labtools='>=0.1', entry=register, default_enabled=True, builtin=True, enabled=True, state=loaded, error='', missing=[], overrides_builtin=False), hp8563e: AddonInfo(id=hp8563e, name=HP 8563E spectrum analyzer, path=PosixPath('/home/claude/w/labtools/labtools/addons/hp8563e'), version='1.1.0', type=tool, category=Analyzers, description='9 kHz – 26.5 GHz analyzer over GPIB (HP-IB language, found with ID?/SER?). Registers the "spectrum" capability for the beat check and auto-tune.', author=Dave Smith, requires=['pyvisa>=1.11'], depends=[], optional=[], labtools='>=0.1', entry=register, default_enabled=True, builtin=True, enabled=True, state=loaded, error='', missing=[], overrides_builtin=False), jds6600: AddonInfo(id=jds6600, name='Low frequency function generator (Koolertron GH-CJDS66)', path=PosixPath('/home/claude/w/labtools/labtools/addons/jds6600'), version='1.1.0', type=tool, category=Generators, description='Two-channel 60 MHz DDS generator (JDS6600 register protocol over CH340). Registers the "function_generator" capability.', author=Dave Smith, requires=['pyserial>=3.5'], depends=[], optional=[], labtools='>=0.1', entry=register, default_enabled=True, builtin=True, enabled=True, state=loaded, error='', missing=[], overrides_builtin=False), pm100usb: AddonInfo(id=pm100usb, name=Thorlabs PM100USB optical power meter, path=PosixPath('/home/claude/w/labtools/labtools/addons/pm100usb'), version='1.0.0', type=tool, category=Meters, description='Thorlabs PM100USB power meter console (USB, VISA SCPI): power in W and dBm, wavelength correction, auto range, averaging, zero, trend plot and CSV recording. Registers the "power_meter" capability.', author=Dave Smith, requires=['pyvisa>=1.11'], depends=[], optional=[], labtools='>=0.1', entry=register, default_enabled=True, builtin=True, enabled=True, state=loaded, error='', missing=[], overrides_builtin=False), rigol_mho5104: AddonInfo(id=rigol_mho5104, name=Rigol MHO5104 oscilloscope, path=PosixPath('/home/claude/w/labtools/labtools/addons/rigol_mho5104'), version='1.0.0', type=tool, category=Oscilloscopes, description='Rigol MHO5104 over USB (VISA): scope window with capture, PC FFT, screen mirror, two-way settings sync, data and probe tabs, frequency monitor. Registers the "scope" capability.', author=Dave Smith, requires=['pyvisa>=1.11'], depends=[], optional=[], labtools='>=0.1', entry=register, default_enabled=True, builtin=True, enabled=True, state=loaded, error='', missing=[], overrides_builtin=False), splicer: AddonInfo(id=splicer, name=Signal Fire fiber splicer, path=PosixPath('/home/claude/w/labtools/labtools/addons/splicer'), version='1.0.0', type=tool, category=Splicers, description='Signal Fire / Zhuoshi fiber splicer over Bluetooth LE (BLE serial bridge FFE0/FFE1). Fully local — no internet, no vendor cloud. Reads splice records and images, device info, fiber types, heater times, arc correction, sensors, electrodes, cleaver settings, alignment camera, and manages the device lock. CRC-16/MODBUS protocol reversed from the OEM Android app.', author=Dave Smith, requires=['bleak>=0.22'], depends=[], optional=[], labtools='>=0.1', entry=register, default_enabled=True, builtin=True, enabled=True, state=loaded, error='', missing=[], overrides_builtin=False), superk: AddonInfo(id=superk, name=NKT SuperK COMPACT, path=PosixPath('/home/claude/w/labtools/labtools/addons/superk'), version='1.1.0', type=tool, category=Light sources, description='Supercontinuum source on a CP210x port (NKT Interbus, read-only probe). Emission is forced off on connect and close; Safe standby turns it off.', author=Dave Smith, requires=['pyserial>=3.5'], depends=[], optional=[], labtools='>=0.1', entry=register, default_enabled=True, builtin=True, enabled=True, state=loaded, error='', missing=[], overrides_builtin=False), tunable_lasers: AddonInfo(id=tunable_lasers, name='Tunable lasers · HP 8168D/E, JDSU SWS17101', path=PosixPath('/home/claude/w/labtools/labtools/addons/tunable_lasers'), version='1.0.0', type=tool, category=Lasers, description='HP 8168D and 8168E (GPIB) and JDSU SWS17101 (GPIB) tunable lasers: wavelength / frequency, power, output. One window per laser. Registers the "tunable_laser" capability.', author=Dave Smith, requires=['pyvisa>=1.11'], depends=[], optional=[], labtools='>=0.1', entry=register, default_enabled=True, builtin=True, enabled=True, state=loaded, error='', missing=[], overrides_builtin=False), wbsg2: AddonInfo(id=wbsg2, name='20 GHz function generator (BG7TBL WB-SG2-20G)', path=PosixPath('/home/claude/w/labtools/labtools/addons/wbsg2'), version='1.1.0', type=tool, category=Generators, description='10 MHz – 20 GHz two-channel RF generator on an FTDI port (9600 baud $X* commands). Its probe is exclusive: other add-ons never talk to an FTDI port it claimed.', author=Dave Smith, requires=['pyserial>=3.5'], depends=[], optional=[], labtools='>=0.1', entry=register, default_enabled=True, builtin=True, enabled=True, state=loaded, error='', missing=[], overrides_builtin=False)}, roles={osa: RoleSpec(role=osa, label='Optical spectrum analyzer · AQ6370C', kinds=[aq6370c], addon=aq6370c, capabilities=(optical_spectrum,), poll_s=5.0, bench_row=True, order=41), sa: RoleSpec(role=sa, label='Spectrum analyzer · HP 8563E', kinds=[hp8563e], addon=hp8563e, capabilities=(spectrum,), poll_s=3.0, bench_row=True, order=40), fgen: RoleSpec(role=fgen, label='Low frequency function generator · Koolertron', kinds=[jds6600], addon=jds6600, capabilities=(function_generator,), poll_s=2.0, bench_row=True, order=51), powermeter: RoleSpec(role=powermeter, label='Power meter · Thorlabs PM100USB', kinds=[pm100usb], addon=pm100usb, capabilities=(power_meter,), poll_s=0.5, bench_row=True, order=45), scope: RoleSpec(role=scope, label='Oscilloscope · Rigol MHO5104', kinds=[rigol_mho5104], addon=rigol_mho5104, capabilities=(scope,), poll_s=2.0, bench_row=True, order=30), splicer: RoleSpec(role=splicer, label='Fiber splicer · Signal Fire (Bluetooth)', kinds=[splicer], addon=splicer, capabilities=(fiber_splicer, ble), poll_s=10.0, bench_row=True, order=60), superk: RoleSpec(role=superk, label='Supercontinuum · SuperK COMPACT', kinds=[superk], addon=superk, capabilities=(light_source,), poll_s=1.0, bench_row=True, order=70), laser_hp: RoleSpec(role=laser_hp, label='Tunable laser · HP 8168D/E', kinds=[hp8168], addon=tunable_lasers, capabilities=(tunable_laser,), poll_s=2.0, bench_row=True, order=40), laser_sws: RoleSpec(role=laser_sws, label='Tunable laser · JDSU SWS17101', kinds=[sws17101], addon=tunable_lasers, capabilities=(tunable_laser,), poll_s=2.0, bench_row=True, order=41), rfgen: RoleSpec(role=rfgen, label='20 GHz function generator · WB-SG2-20G', kinds=[wbsg2], addon=wbsg2, capabilities=(rf_generator,), poll_s=3.0, bench_row=True, order=50)}, drivers={aq6370c: DriverSpec(kind=aq6370c, cls=<class labtools_addons.aq6370c.driver.AQ6370C>, label=Yokogawa AQ6370C, addon=aq6370c, package=labtools_addons.aq6370c), hp8563e: DriverSpec(kind=hp8563e, cls=<class labtools_addons.hp8563e.driver.HP8563E>, label=HP 8563E, addon=hp8563e, package=labtools_addons.hp8563e), jds6600: DriverSpec(kind=jds6600, cls=<class labtools_addons.jds6600.driver.JDS6600>, label='Koolertron GH-CJDS66', addon=jds6600, package=labtools_addons.jds6600), pm100usb: DriverSpec(kind=pm100usb, cls=<class labtools_addons.pm100usb.driver.PM100USB>, label=Thorlabs PM100USB, addon=pm100usb, package=labtools_addons.pm100usb), rigol_mho5104: DriverSpec(kind=rigol_mho5104, cls=<class labtools_addons.rigol_mho5104.driver.RigolMHO5104>, label=Rigol MHO5104 oscilloscope, addon=rigol_mho5104, package=labtools_addons.rigol_mho5104), splicer: DriverSpec(kind=splicer, cls=<class labtools_addons.splicer.driver.Splicer>, label=Signal Fire fiber splicer, addon=splicer, package=labtools_addons.splicer), superk: DriverSpec(kind=superk, cls=<class labtools_addons.superk.driver.SuperKCompact>, label=NKT SuperK COMPACT, addon=superk, package=labtools_addons.superk), hp8168: DriverSpec(kind=hp8168, cls=<class labtools_addons.tunable_lasers.hp8168.HP8168>, label='HP 8168D/E tunable laser', addon=tunable_lasers, package=labtools_addons.tunable_lasers), sws17101: DriverSpec(kind=sws17101, cls=<class labtools_addons.tunable_lasers.sws17101.SWS17101>, label=JDSU SWS17101 tunable laser, addon=tunable_lasers, package=labtools_addons.tunable_lasers), wbsg2: DriverSpec(kind=wbsg2, cls=<class labtools_addons.wbsg2.driver.WBSG2>, label='BG7TBL WB-SG2-20G', addon=wbsg2, package=labtools_addons.wbsg2)}, serial_probes=[SerialProbe(name='WB-SG2 $A*', match=<function register.<locals>.<lambda> at 0x7f5e9257e3e0>, probe=<function _probe>, exclusive=True, priority=20, addon=wbsg2), SerialProbe(name=JDS6600 register read, match=<function register.<locals>.<lambda> at 0x7f5e92cfcae0>, probe=<function _probe>, exclusive=False, priority=30, addon=jds6600), SerialProbe(name=SuperK Interbus read, match=<function register.<locals>.<lambda> at 0x7f5e9254a3e0>, probe=<function _probe>, exclusive=False, priority=30, addon=superk)], visa_classifiers=[(<function _classify>, aq6370c), (<function _classify>, hp8563e), (<function _classify>, pm100usb), (<function _classify>, rigol_mho5104), (<function _classify>, tunable_lasers)], visa_probes=[VisaSilentProbe(name='HP 85xx ID?/SER?', probe=<function _probe>, priority=40, addon=hp8563e), VisaSilentProbe(name='SWS17101 status-byte read', probe=<function _probe_sws>, priority=60, addon=tunable_lasers)], scanners=[], openers={jds6600: <function AddonAPI.serial_opener.<locals>.open_ at 0x7f5e92cfc720>, splicer: <function _open>, superk: <function AddonAPI.serial_opener.<locals>.open_ at 0x7f5e9257c720>, wbsg2: <function AddonAPI.serial_opener.<locals>.open_ at 0x7f5e925c7560>}, on_connect={superk: [<function _restore_format>], wbsg2: [<function _contrast_on_connect>]}, pages=[], windows=[UISpec(key=osa, label='Optical spectrum analyzer ↗', cls='window:OSAWindow', role=osa, section=INSTRUMENTS, order=21, addon=aq6370c, package=labtools_addons.aq6370c), UISpec(key=sa, label='Spectrum analyzer ↗', cls='window:SAWindow', role=sa, section=INSTRUMENTS, order=20, addon=hp8563e, package=labtools_addons.hp8563e), UISpec(key=fgen, label='Low frequency function generator ↗', cls='window:FGenWindow', role=fgen, section=INSTRUMENTS, order=31, addon=jds6600, package=labtools_addons.jds6600), UISpec(key=powermeter, label='Power meter · PM100USB ↗', cls='window:PowerMeterWindow', role=powermeter, section=INSTRUMENTS, order=25, addon=pm100usb, package=labtools_addons.pm100usb), UISpec(key=scope, label='Oscilloscope · Rigol MHO5104 ↗', cls='window:ScopeWindow', role=scope, section=INSTRUMENTS, order=10, addon=rigol_mho5104, package=labtools_addons.rigol_mho5104), UISpec(key=splicer, label='Fiber splicer ↗', cls='window:SplicerWindow', role=splicer, section=INSTRUMENTS, order=5, addon=splicer, package=labtools_addons.splicer), UISpec(key=superk, label='Supercontinuum ↗', cls='window:SuperKWindow', role=superk, section=INSTRUMENTS, order=50, addon=superk, package=labtools_addons.superk), UISpec(key=laser_hp, label='Tunable laser · HP 8168D/E ↗', cls='window:HP8168Window', role=laser_hp, section=INSTRUMENTS, order=20, addon=tunable_lasers, package=labtools_addons.tunable_lasers), UISpec(key=laser_sws, label='Tunable laser · SWS17101 ↗', cls='window:SWSWindow', role=laser_sws, section=INSTRUMENTS, order=21, addon=tunable_lasers, package=labtools_addons.tunable_lasers), UISpec(key=rfgen, label='20 GHz function generator ↗', cls='window:RFGenWindow', role=rfgen, section=INSTRUMENTS, order=30, addon=wbsg2, package=labtools_addons.wbsg2)], overview=[], chain=[], safe_standby=[(superk, SuperK emission OFF)], summaries={osa: <function _summary>, sa: <function _summary>, fgen: <function _summary>, powermeter: <function _summary>, scope: <function _summary>, splicer: <function _summary>, superk: <function _summary>, laser_hp: <function _summary>, laser_sws: <function _summary>, rfgen: <function _summary>}, sim_hooks=[(<function AddonAPI.add_sim.<locals>.<lambda> at 0x7f5e92c96f20>, aq6370c), (<function AddonAPI.add_sim.<locals>.<lambda> at 0x7f5e92ce0900>, hp8563e), (<function AddonAPI.add_sim.<locals>.<lambda> at 0x7f5e92cfdf80>, jds6600), (<function AddonAPI.add_sim.<locals>.<lambda> at 0x7f5e92ce0a40>, pm100usb), (<function AddonAPI.add_sim.<locals>.<lambda> at 0x7f5e92ce1300>, rigol_mho5104), (<function AddonAPI.add_sim.<locals>.<lambda> at 0x7f5e9254a0c0>, splicer), (<function AddonAPI.add_sim.<locals>.<lambda> at 0x7f5e9257e340>, superk), (<function AddonAPI.add_sim.<locals>.<lambda> at 0x7f5e92cff7e0>, tunable_lasers), (<function AddonAPI.add_sim.<locals>.<lambda> at 0x7f5e925e8860>, wbsg2)], menu_actions=[], references=[RefSpec(role=sa, input=rear J9 10 MHz REF IN, mode=switch, status=<function register.<locals>.<lambda> at 0x7f5e92c965c0>, option=ext_ref, detail=None, note='FREF EXT/INT', addon=hp8563e), RefSpec(role=scope, input=rear 10 MHz REF IN, mode=switch, status=<function register.<locals>.<lambda> at 0x7f5e92cfe340>, option=ext_ref, detail=None, note=':SYSTem:RCLock', addon=rigol_mho5104), RefSpec(role=rfgen, input='10 MHz REF IN', mode=auto, status=<function register.<locals>.<lambda> at 0x7f5e925e8720>, option=None, detail=<function register.<locals>.<lambda> at 0x7f5e925e87c0>, note=switches by itself, addon=wbsg2)]))`
-
-- `add_device(self, kind: str, cls, label: str = '') -> None` — An instrument driver class (subclass of labtools.Device).
-- `add_role(self, role: str, label: str, kinds: Iterable[str], capabilities: Iterable[str] = (), poll_s: Any = 1.0, bench_row: bool = False, order: int = 100) -> None` — A job on the bench ("opl2", "scope", "sa"…). Calling it again for an existing role adds kinds, so a second add-on can plug a new instrument model into a role another add-on owns.
-- `add_serial_probe(self, name: str, match: Callable, probe: Callable, exclusive: bool = False, priority: int = 50) -> None` — Identify a USB-serial port. ``match(PortInfo)`` decides from VID/PID only (no bytes sent).
-- `add_visa_classifier(self, fn: Callable[[str], Optional[str]]) -> None` — ``fn(idn_string) -> kind | None`` for instruments that answer *IDN?.
-- `add_visa_probe(self, name: str, probe: Callable, priority: int = 50) -> None` — For GPIB instruments that do NOT answer *IDN? (``probe(inst, resource, bus, opts)``).
-- `add_scanner(self, name: str, label: str, scan: Callable) -> None` — Anything that isn't serial or VISA (Ethernet discovery, a drive, …).
-- `add_opener(self, kind: str, fn: Callable) -> None` — How to open a found instrument. Serial instruments use ``serial_opener``; VISA ones need none.
-- `on_connect(self, kind: str, fn: Callable[[Any, Any], None]) -> None` — Called with (device, settings) right after the GUI opens an instrument of this kind.
-- `add_safe_standby(self, role: str, description: str) -> None` — Safe standby / quit call ``safe_state()`` on this role (laser output off, emission off …).
-- `add_page(self, key: str, label: str, cls, role: Optional[str] = None, section: str = '', order: int = 100) -> None` — A page in the main window's navigation (``cls`` subclasses labtools.gui.page_base.Page).
-- `add_window(self, key: str, label: str, cls, role: Optional[str] = None, order: int = 100) -> None` — A separate instrument window (``cls`` subclasses labtools.gui.windows.base.InstrumentWindow).
-- `add_overview_panel(self, key: str, cls, span: str = card, order: int = 100) -> None` — A panel on the Overview page. ``span`` is "card" (one grid cell) or "wide" (full row).
-- `add_chain_pill(self, key: str, caption: str, role: str, update: Callable, order: int = 100) -> None` — A status pill in the top lock-chain bar, updated from ``role``'s polls.
-- `add_summary(self, role: str, fn: Callable[[Dict[str, Any]], str]) -> None` — One-line live summary for the Overview "Bench instruments" table.
-- `add_reference(self, role: str, input: str, mode: str = switch, status=None, option: Optional[str] = None, detail=None, note: str = '') -> None` — Declare how ``role`` uses the 10 MHz (GPS) reference, for the Overview reference list.
-- `add_menu_action(self, menu: str, label: str, fn: Callable[[Any], None]) -> None` — An entry in the main menu bar; ``fn(main_window)``.
-- `add_sim(self, fn) -> None` — ``fn(world)`` adds this add-on's simulated instruments (``"sim:install"`` string is fine).
+- `add_chain_pill(self, key, caption, role, update, order=100)` — A status pill in the top lock-chain bar, updated from ``role``'s polls.
+- `add_device(self, kind, cls, label='')` — An instrument driver class (subclass of labtools.Device).
+- `add_menu_action(self, menu, label, fn)` — An entry in the main menu bar; ``fn(main_window)``.
+- `add_opener(self, kind, fn)` — How to open a found instrument. Serial instruments use ``serial_opener``; VISA ones need none.
+- `add_overview_panel(self, key, cls, span='card', order=100)` — A panel on the Overview page. ``span`` is "card" (one grid cell) or "wide" (full row).
+- `add_page(self, key, label, cls, role=None, section='', order=100)` — A page in the main window's navigation (``cls`` subclasses labtools.gui.page_base.Page).
+- `add_reference(self, role, input, mode='switch', status=None, option=None, detail=None, note='')` — Declare how ``role`` uses the 10 MHz (GPS) reference, for the Overview reference list.
+- `add_role(self, role, label, kinds, capabilities=(), poll_s=1.0, bench_row=False, order=100)` — A job on the bench ("opl2", "scope", "sa"…). Calling it again for an existing role adds kinds, so a second add-on can plug a new instrument model into a role another add-on owns.
+- `add_safe_standby(self, role, description)` — Safe standby / quit call ``safe_state()`` on this role (laser output off, emission off …).
+- `add_scanner(self, name, label, scan)` — Anything that isn't serial or VISA (Ethernet discovery, a drive, …).
+- `add_serial_probe(self, name, match, probe, exclusive=False, priority=50)` — Identify a USB-serial port. ``match(PortInfo)`` decides from VID/PID only (no bytes sent).
+- `add_sim(self, fn)` — ``fn(world)`` adds this add-on's simulated instruments (``"sim:install"`` string is fine).
+- `add_summary(self, role, fn)` — One-line live summary for the Overview "Bench instruments" table.
+- `add_visa_classifier(self, fn)` — ``fn(idn_string) -> kind | None`` for instruments that answer *IDN?.
+- `add_visa_probe(self, name, probe, priority=50)` — For GPIB instruments that do NOT answer *IDN? (``probe(inst, resource, bus, opts)``).
+- `add_window(self, key, label, cls, role=None, order=100)` — A separate instrument window (``cls`` subclasses labtools.gui.windows.base.InstrumentWindow).
+- `on_connect(self, kind, fn)` — Called with (device, settings) right after the GUI opens an instrument of this kind.
 - `resolve(self, spec)`
-- static `serial_opener(cls, baudrate: int = 115200, timeout: float = 1.0, **kw) -> Callable` — Opener for drivers whose constructor takes ``(port, ser=...)``.
+- `serial_opener(cls, baudrate=115200, timeout=1.0, **kw)` — Opener for drivers whose constructor takes ``(port, ser=...)``.
+
 
 ## `labtools.addonkit.installer`
 
 Requirement checks and pip installs for add-ons.
 
-```python
-from labtools.addonkit import installer
-```
-
-### `is_satisfied(req: str) -> bool`
+### `is_satisfied(req)`
 
 True when the distribution is installed (and the version matches, when packaging is available).
 
-### `missing(reqs: List[str]) -> List[str]`
+### `missing(reqs)`
 
-### `pip_command(reqs: List[str]) -> List[str]`
+### `pip_command(reqs)`
 
-### `pip_install(reqs: List[str], log: Optional[Callable[[str], None]] = None, timeout: float = 900) -> Tuple[bool, str]`
+### `pip_install(reqs, log=None, timeout=900)`
 
 Install with the same Python that runs labtools. Returns (ok, combined output).
+
 
 ## `labtools.addonkit.loader`
 
 Find add-on folders, check/install their requirements, import them and call ``register(api)``.
 
-```python
-from labtools.addonkit import loader
-```
+### `addon_dirs(settings=None)`
 
-**Constants:** `NAMESPACE`
-
-### `addon_dirs(settings=None) -> List[Path]`
-
-### `create_from_template(dest_dir: Path, addon_id: str, name: str, cls_name: str = '', role: str = '', kind: str = '') -> Path`
+### `create_from_template(dest_dir, addon_id, name, cls_name='', role='', kind='')`
 
 Copy the template add-on to ``dest_dir/addon_id`` with names filled in.
 
-### `default_user_dir() -> Path`
+### `default_user_dir()`
 
-### `ensure_loaded(settings=None, **kw) -> None`
+### `ensure_loaded(settings=None, **kw)`
 
 Load the enabled add-ons once per process (scripts get this through discovery). Without ``settings`` the user's settings file decides which add-ons are on, as in the GUI.
 
-### `last_scan() -> Dict[str, AddonInfo]`
+### `last_scan()`
 
-### `load(addon_id: str, settings=None, auto_install: bool = True, log=<built-in function print>)`
+### `load(addon_id, settings=None, auto_install=True, log=…)`
 
 Load one add-on (and what it depends on) even if it is unchecked; return its package.
 
-### `load_enabled(settings=None, auto_install: Optional[bool] = None, installer=None, log=None, include_all: bool = False, only: Optional[Iterable[str]] = None) -> Dict[str, AddonInfo]`
+### `load_enabled(settings=None, auto_install=None, installer=None, log=None, include_all=False, only=None)`
 
 Load every enabled add-on (dependencies first). ``include_all`` ignores the checkboxes.
 
-### `load_one(info: AddonInfo, settings=None, auto_install: bool = True, installer=None, log: Optional[Callable[[str], None]] = None) -> AddonInfo`
+### `load_one(info, settings=None, auto_install=True, installer=None, log=None)`
 
-### `reset() -> None`
+### `reset()`
 
 Forget every loaded add-on (tests, or before a reload).
 
-### `scan(settings=None) -> Dict[str, AddonInfo]`
+### `scan(settings=None)`
 
 Read every manifest (no add-on code is imported). Returns {id: AddonInfo} in display order.
 
-### `user_dirs(settings=None) -> List[Path]`
+### `user_dirs(settings=None)`
+
 
 ## `labtools.addonkit.manifest`
 
 Add-on manifests (``addon.toml``) — read without importing any add-on code.
 
-```python
-from labtools.addonkit import manifest
-```
-
-**Constants:** `MANIFEST`
-
-### class `AddonInfo(id: str, name: str, path: Path, version: str = '0.0.0', type: str = tool, category: str = Instruments, description: str = '', author: str = '', requires: List[str] = <factory>, depends: List[str] = <factory>, optional: List[str] = <factory>, labtools: str = '', entry: str = register, default_enabled: bool = True, builtin: bool = False, enabled: bool = False, state: str = not loaded, error: str = '', missing: List[str] = <factory>, overrides_builtin: bool = False) -> None`
+### class `AddonInfo(id, name, path, version='0.0.0', type='tool', category='Instruments', description='', author='', requires=…, depends=…, optional=…, labtools='', entry='register', default_enabled=True, builtin=False, enabled=False, state='not loaded', error='', missing=…, overrides_builtin=False)`
 
 Everything the manager shows about one add-on folder.
 
-- `module_name` *(property)*
-- `label` *(property)*
+- `label`
+- `module_name`
 
-### `load_toml(path: Path) -> Dict[str, Any]`
+### `load_toml(path)`
 
-### `read_manifest(folder: Path, builtin: bool = False) -> Optional[AddonInfo]`
+### `read_manifest(folder, builtin=False)`
+
 
 ## `labtools.addonkit.registry`
 
 What the loaded add-ons contribute. The shell (discovery, GUI, simulator) reads only this.
 
-```python
-from labtools.addonkit import registry
-```
-
-### class `ChainSpec(key: str, caption: str, role: str, update: Callable[[Dict[str, Any], Any], Optional[Tuple[str, str]]], order: int = 100, addon: str = '') -> None`
+### class `ChainSpec(key, caption, role, update, order=100, addon='')`
 
 
-### class `DriverSpec(kind: str, cls: Any, label: str, addon: str = '', package: str = '') -> None`
+### class `DriverSpec(kind, cls, label, addon='', package='')`
 
 - `get(self)`
 
-### class `RefSpec(role: str, input: str, mode: str = switch, status: Optional[Callable[[Dict[str, Any]], Optional[bool]]] = None, option: Optional[str] = None, detail: Optional[Callable[[Dict[str, Any]], str]] = None, note: str = '', addon: str = '') -> None`
+### class `RefSpec(role, input, mode='switch', status=None, option=None, detail=None, note='', addon='')`
 
 How one instrument uses the shared 10 MHz (GPS) reference — shown in the Overview list.
 
 
-### class `Registry(addons: Dict[str, Any] = <factory>, roles: Dict[str, RoleSpec] = <factory>, drivers: Dict[str, DriverSpec] = <factory>, serial_probes: List[SerialProbe] = <factory>, visa_classifiers: List[Tuple[Callable[[str], Optional[str]], str]] = <factory>, visa_probes: List[VisaSilentProbe] = <factory>, scanners: List[Scanner] = <factory>, openers: Dict[str, Callable[[Any], Any]] = <factory>, on_connect: Dict[str, List[Callable[[Any, Any], None]]] = <factory>, pages: List[UISpec] = <factory>, windows: List[UISpec] = <factory>, overview: List[UISpec] = <factory>, chain: List[ChainSpec] = <factory>, safe_standby: List[Tuple[str, str]] = <factory>, summaries: Dict[str, Callable[[Dict[str, Any]], str]] = <factory>, sim_hooks: List[Tuple[Callable[[Any], None], str]] = <factory>, menu_actions: List[Tuple[str, str, Callable[[Any], None], str]] = <factory>, references: List[RefSpec] = <factory>) -> None`
+### class `Registry(addons=…, roles=…, drivers=…, serial_probes=…, visa_classifiers=…, visa_probes=…, scanners=…, openers=…, on_connect=…, pages=…, windows=…, overview=…, chain=…, safe_standby=…, summaries=…, sim_hooks=…, menu_actions=…, references=…)`
 
 - `clear(self)`
-- `roles_for_kind(self, kind: str) -> List[str]`
-- `roles_with(self, capability: str) -> List[str]`
-- `driver(self, kind: str)`
-- `role_label(self, role: str) -> str`
+- `driver(self, kind)`
+- `role_label(self, role)`
+- `roles_for_kind(self, kind)`
+- `roles_with(self, capability)`
 
-### class `RoleSpec(role: str, label: str, kinds: List[str], addon: str = '', capabilities: Tuple[str, ...] = (), poll_s: Any = 1.0, bench_row: bool = False, order: int = 100) -> None`
+### class `RoleSpec(role, label, kinds, addon='', capabilities=(), poll_s=1.0, bench_row=False, order=100)`
 
-- `poll_interval(self, settings) -> float`
+- `poll_interval(self, settings)`
 
-### class `Scanner(name: str, label: str, scan: Callable[[Any], List[Any]], addon: str = '') -> None`
-
-
-### class `SerialProbe(name: str, match: Callable[[Any], bool], probe: Callable[[Any, Any], Any], exclusive: bool = False, priority: int = 50, addon: str = '') -> None`
+### class `Scanner(name, label, scan, addon='')`
 
 
-### class `UISpec(key: str, label: str, cls: Any, role: Optional[str] = None, section: str = '', order: int = 100, addon: str = '', package: str = '') -> None`
+### class `SerialProbe(name, match, probe, exclusive=False, priority=50, addon='')`
+
+
+### class `UISpec(key, label, cls, role=None, section='', order=100, addon='', package='')`
 
 - `get(self)`
 
-### class `VisaSilentProbe(name: str, probe: Callable[..., Any], priority: int = 50, addon: str = '') -> None`
+### class `VisaSilentProbe(name, probe, priority=50, addon='')`
 
 
-### `resolve(spec, package: str)`
+### `resolve(spec, package)`
 
 'module:Name' relative to an add-on package -> object (or pass objects through).
+
 
 ## `labtools.cli`
 
 Lab Tools Management (Lab Tools) — command-line tool.
 
-```python
-from labtools import cli
-```
-
-**Constants:** `COMMANDS`, `EXIT_ERROR`, `EXIT_FAILED`, `EXIT_OK`
-
 ### class `Ctx(args)`
 
-- `out(self, obj, text: Optional[str] = None)`
-- `found_for(self, role: str)` — The saved instrument for ``role`` (no scan); in --sim mode, or if nothing is saved, a scan.
-- `open(self, role: str)`
 - `close(self)`
+- `found_for(self, role)` — The saved instrument for ``role`` (no scan); in --sim mode, or if nothing is saved, a scan.
+- `open(self, role)`
+- `out(self, obj, text=None)`
 
-### `build_parser(extra=None) -> argparse.ArgumentParser`
+### `build_parser(extra=None)`
 
 ### `cmd_addons(ctx, a)`
 
@@ -282,391 +264,369 @@ from labtools import cli
 
 ### `cmd_set(ctx, a)`
 
-### `main(argv=None) -> int`
+### `main(argv=None)`
 
-### `run(argv=None, extra_parsers=None, extra_commands=None) -> int`
+### `run(argv=None, extra_parsers=None, extra_commands=None)`
+
+
+## `labtools.core`
+
 
 ## `labtools.core.base`
 
 Common base for every instrument driver.
 
-```python
-from labtools.core import base
-```
-
-### class `Device() -> None`
+### class `Device()`
 
 Base class. Subclasses set ``KIND`` and implement the hooks below.
 
-- `close(self) -> None`
-- `safe_state(self) -> None` — Put the instrument in a state that is safe to walk away from.
-- `identify(self) -> Identity`
-- `snapshot(self) -> Dict[str, Any]`
-- `poll(self) -> Dict[str, Any]` — Fast status read used by the GUI at ~1 Hz. Defaults to snapshot().
-- `restore(self, snap: Dict[str, Any], keys: Optional[Iterable[str]] = None) -> Dict[str, str]` — Write back restorable settings from a snapshot.
-- `diff(self, saved: Dict[str, Any], keys: Optional[Iterable[str]] = None, rel_tol: float = 1e-09) -> Dict[str, tuple]` — Compare live settings against a saved snapshot -> {key: (live, saved)}.
-- class `find(cls, serial: Optional[str] = None, **kw)` — Locate this instrument (by USB ID / *IDN? / serial) and open it.
+- `close(self)`
+- `diff(self, saved, keys=None, rel_tol=1e-09)` — Compare live settings against a saved snapshot -> {key: (live, saved)}.
+- `find(cls, serial=None, **kw)` — Locate this instrument (by USB ID / *IDN? / serial) and open it.
+- `identify(self)`
+- `poll(self)` — Fast status read used by the GUI at ~1 Hz. Defaults to snapshot().
+- `restore(self, snap, keys=None)` — Write back restorable settings from a snapshot.
+- `safe_state(self)` — Put the instrument in a state that is safe to walk away from.
+- `snapshot(self)`
 
 ### class `DeviceError(…)`
 
 Instrument did not respond, rejected a command, or returned garbage.
 
-### class `Identity(kind: str, model: str = '', serial: str = '', firmware: str = '', raw: str = '', extra: Dict[str, Any] = <factory>) -> None`
 
-- `as_dict(self) -> Dict[str, Any]`
-- `key` *(property)* — Stable key used to match a physical unit to a role.
+### class `Identity(kind, model='', serial='', firmware='', raw='', extra=…)`
+
+- `as_dict(self)`
+- `key` — Stable key used to match a physical unit to a role.
 
 ### class `SafetyError(…)`
 
 A request was refused because it would violate a hard safety rule.
 
+
+
 ## `labtools.core.claims`
 
 Cross-app instrument claims: an instrument connected in one app can't be connected in another.
 
-```python
-from labtools.core import claims
-```
-
-**Constants:** `APP`
-
-### class `InUse(address: str, app: str)`
+### class `InUse(address, app)`
 
 
-### `claim(address: str) -> Optional[str]`
+### `claim(address)`
 
 Claim the instrument for this app. Returns None on success, or the name of the app holding it.
 
-### `folder() -> Path`
+### `folder()`
 
-### `holder(address: str) -> Optional[str]`
+### `holder(address)`
 
 Name of another running app that holds this instrument, else None.
 
-### `key(address: str) -> str`
+### `key(address)`
 
 One key per physical instrument: USB VISA resources by vendor/product/serial (the '::0::' interface number and suffix are dropped), everything else by its normalised address.
 
-### `release(address: str) -> None`
+### `release(address)`
 
-### `release_all() -> None`
+### `release_all()`
+
 
 ## `labtools.core.options`
 
 Declarative instrument options.
 
-```python
-from labtools.core import options
-```
+### class `Opt(key, label, group='General', kind='number', get=None, set=None, choices=(), unit='', lo=None, hi=None, tip='', bools=('ON', 'OFF'), parse=None, scale=1.0, indexed=False)`
 
-### class `Opt(key: str, label: str, group: str = General, kind: str = number, get: Getter = None, set: Setter = None, choices: Sequence = (), unit: str = '', lo: Optional[float] = None, hi: Optional[float] = None, tip: str = '', bools: Tuple[str, str] = (ON, OFF), parse: Optional[Callable[[str], Any]] = None, scale: float = 1.0, indexed: bool = False) -> None`
-
-- `readonly` *(property)*
-- `pairs(self) -> List[Tuple[str, Any]]`
-- `convert(self, raw: Any) -> Any` — Instrument reply → Python value of this option's kind.
-- `encode(self, value: Any) -> str` — Python value → text substituted for ``{v}`` in a SCPI ``set`` string.
+- `convert(self, raw)` — Instrument reply → Python value of this option's kind.
+- `encode(self, value)` — Python value → text substituted for ``{v}`` in a SCPI ``set`` string.
+- `pairs(self)`
+- `readonly`
 
 ### class `OptionsMixin()`
 
 Mixed into :class:`labtools.core.base.Device`. Override ``options()`` for dynamic tables.
 
-- `options(self) -> List[Opt]`
-- `option(self, key: str) -> Opt`
-- `option_query(self, cmd: str) -> Optional[str]`
-- `option_write(self, cmd: str) -> None`
-- `read_option(self, key: str) -> Any`
-- `write_option(self, key: str, value: Any = None, readback: bool = True) -> Any`
-- `read_options(self, keys: Optional[Iterable[str]] = None, group: Optional[str] = None) -> Dict[str, Any]`
+- `option(self, key)`
+- `option_query(self, cmd)`
+- `option_write(self, cmd)`
+- `options(self)`
+- `read_option(self, key)`
+- `read_options(self, keys=None, group=None)`
+- `write_option(self, key, value=None, readback=True)`
 
-### `match_choice(raw: Any, values: Iterable[Any]) -> Any`
+### `match_choice(raw, values)`
 
 Map an instrument reply onto one of ``values`` (exact, numeric, or SCPI short/long form).
+
 
 ## `labtools.core.serialio`
 
 Serial helpers: an ASCII line transport and a port lister.
 
-```python
-from labtools.core import serialio
-```
+### class `PortInfo(device, description='', hwid='', vid=None, pid=None, serial_number='', manufacturer='')`
 
-### class `PortInfo(device: str, description: str = '', hwid: str = '', vid: Optional[int] = None, pid: Optional[int] = None, serial_number: str = '', manufacturer: str = '') -> None`
+- `is_bluetooth`
+- `usb_family` — Rough chip family from the USB vendor ID.
 
-- `is_bluetooth` *(property)*
-- `usb_family` *(property)* — Rough chip family from the USB vendor ID.
-
-### class `SerialLine(port: Optional[str] = None, baudrate: int = 115200, timeout: float = 1.0, eol: str = '\r', quiet: float = 0.05, ser=None)`
+### class `SerialLine(port=None, baudrate=115200, timeout=1.0, eol='\r', quiet=0.05, ser=None)`
 
 Thread-safe ASCII command/response transport.
 
-- `timeout` *(property)*
-- `write(self, cmd: str) -> None`
-- `read(self, timeout: Optional[float] = None) -> str` — Wait for the reply to begin, then drain until the line goes quiet.
-- `query(self, cmd: str, timeout: Optional[float] = None) -> str`
-- `close(self) -> None`
-- `is_open` *(property)*
+- `close(self)`
+- `is_open`
+- `query(self, cmd, timeout=None)`
+- `read(self, timeout=None)` — Wait for the reply to begin, then drain until the line goes quiet.
+- `timeout`
+- `write(self, cmd)`
 
-### `list_serial_ports() -> List[PortInfo]`
+### `list_serial_ports()`
+
 
 ## `labtools.core.units`
 
 Small unit helpers shared by drivers and the GUI.
 
-```python
-from labtools.core import units
-```
-
-**Constants:** `C_LIGHT`
-
-### `ceil_125(val: float) -> float`
+### `ceil_125(val)`
 
 Smallest 1-2-5 value ≥ val.
 
-### `dbm_to_w(dbm: float) -> float`
+### `dbm_to_w(dbm)`
 
-### `eng(value: float, unit: str = '', digits: int = 4) -> str`
+### `eng(value, unit='', digits=4)`
 
 Engineering notation in powers of three: eng(2.5e7,'Hz') -> '25 MHz'.
 
-### `first_125_below(val: float) -> float`
+### `first_125_below(val)`
 
 Largest 1-2-5 step strictly below val.
 
-### `nm_to_thz(nm: float) -> float`
+### `nm_to_thz(nm)`
 
-### `seq_125(lo: float, hi: float)`
+### `seq_125(lo, hi)`
 
 Every 1-2-5 value from lo to hi inclusive (scope V/div and s/div steps).
 
-### `snap_125(val: float) -> float`
+### `snap_125(val)`
 
 Nearest value on the 1-2-5 sequence.
 
-### `snap_to_grid(value: float, step: float, origin: float = 0.0) -> float`
+### `snap_to_grid(value, step, origin=0.0)`
 
 Nearest multiple of ``step`` (rounding up or down, whichever is closer).
 
-### `thz_to_nm(thz: float) -> float`
+### `thz_to_nm(thz)`
 
-### `w_to_dbm(w: float) -> float`
+### `w_to_dbm(w)`
+
 
 ## `labtools.core.visaio`
 
 VISA helpers: a shared resource manager and a thread-safe instrument wrapper.
 
-```python
-from labtools.core import visaio
-```
-
-### class `VisaInstrument(resource: Optional[str] = None, inst=None, timeout_ms: int = 5000, read_termination: Optional[str] = '\n', write_termination: str = '\n')`
+### class `VisaInstrument(resource=None, inst=None, timeout_ms=5000, read_termination='\n', write_termination='\n')`
 
 Thin wrapper adding a lock, safe queries and timeout scoping.
 
-- `write(self, cmd: str) -> None`
-- `read(self) -> str`
-- `query(self, cmd: str, timeout_ms: Optional[int] = None) -> str`
-- `try_query(self, cmd: str, timeout_ms: Optional[int] = None) -> Optional[str]` — Query that returns None on timeout instead of raising.
-- `query_float(self, cmd: str, timeout_ms: Optional[int] = None) -> Optional[float]`
-- `read_raw(self) -> bytes`
-- `query_binary_values(self, cmd: str, **kw)`
-- `read_stb(self) -> int`
-- `clear(self) -> None`
-- `set_timeout(self, ms: int) -> None`
-- `close(self) -> None`
-- `sleep(self, s: float) -> None`
+- `clear(self)`
+- `close(self)`
+- `query(self, cmd, timeout_ms=None)`
+- `query_binary_values(self, cmd, **kw)`
+- `query_float(self, cmd, timeout_ms=None)`
+- `read(self)`
+- `read_raw(self)`
+- `read_stb(self)`
+- `set_timeout(self, ms)`
+- `sleep(self, s)`
+- `try_query(self, cmd, timeout_ms=None)` — Query that returns None on timeout instead of raising.
+- `write(self, cmd)`
 
-### `resource_manager(backend: Optional[str] = None)`
+### `resource_manager(backend=None)`
 
 One ResourceManager per process (opening several confuses NI-VISA).
 
-### `set_resource_manager(rm) -> None`
+### `set_resource_manager(rm)`
 
 Inject a resource manager (used by the simulator).
+
 
 ## `labtools.datafile`
 
 Data files with the bench state in a header.
 
-```python
-from labtools import datafile
-```
-
-### class `CSVLog(path: str, kind: str = log, meta: Optional[Dict[str, Any]] = None)`
+### class `CSVLog(path, kind='log', meta=None)`
 
 Append-mode CSV (REC logs, scans): header written once when the file is created.
 
-- `write(self, row: Dict[str, Any]) -> None`
-- `close(self) -> None`
+- `close(self)`
+- `write(self, row)`
 
-### `base_metadata(kind: str = '') -> Dict[str, Any]`
+### `base_metadata(kind='')`
 
-### `bench_metadata(bench) -> Dict[str, Any]`
+### `bench_metadata(bench)`
 
 Metadata for scripts: every open device's snapshot (read-only) under ``instruments``.
 
-### `current_metadata(kind: str = '', extra: Optional[Dict[str, Any]] = None) -> Dict[str, Any]`
+### `current_metadata(kind='', extra=None)`
 
-### `header_lines(meta: Dict[str, Any]) -> List[str]`
+### `header_lines(meta)`
 
 ``# key: value`` lines; nested values are JSON on one line.
 
-### `read_header(path: str) -> Dict[str, Any]`
+### `read_header(path)`
 
 The ``# key: value`` header of a labtools CSV back as a dict.
 
-### `set_provider(fn: Optional[Callable[[], Dict[str, Any]]]) -> None`
+### `set_provider(fn)`
 
 Register a function returning the current bench state (the GUI does this).
 
-### `write_csv(path: str, header: Sequence[str], columns: Optional[Sequence[Iterable]] = None, rows: Optional[Iterable[Sequence]] = None, kind: str = '', meta: Optional[Dict[str, Any]] = None, fmt: str = '{:.10g}') -> str`
+### `write_csv(path, header, columns=None, rows=None, kind='', meta=None, fmt='{:.10g}')`
 
 Write a CSV with the metadata header. Give ``columns`` (one iterable per column) or ``rows``.
+
 
 ## `labtools.discovery`
 
 Find every instrument, identify it, and match it to its role by serial number.
 
-```python
-from labtools import discovery
-```
-
-### class `Bench(devices: Dict[str, Any], scan: ScanResult, errors: Dict[str, str])`
+### class `Bench(devices, scan, errors)`
 
 Connected devices by role. ``bench.opl1``, ``bench.laser`` …
 
-- `close(self) -> None` — Safe state + close for every device.
+- `close(self)` — Safe state + close for every device.
 
-### class `Found(kind: str, address: str, bus: str, model: str = '', serial: str = '', firmware: str = '', how: str = '', raw: str = '', extra: Dict[str, Any] = <factory>, role: str = '', status: str = new, previous_address: str = '') -> None`
+### class `Found(kind, address, bus, model='', serial='', firmware='', how='', raw='', extra=…, role='', status='new', previous_address='')`
 
-- `label` *(property)*
-- `as_dict(self) -> Dict[str, Any]`
+- `as_dict(self)`
+- `label`
 
 ### class `Hooks()`
 
 Indirection points so the simulator (or tests) can stand in for hardware.
 
+- `get(self, name, default=None)`
 - `reset(self)`
-- `get(self, name: str, default=None)`
-- `set(self, name: str, value) -> None`
+- `set(self, name, value)`
 
-### class `ScanOptions(skip_bluetooth: bool = True, serial: bool = True, visa: bool = True, serial_timeout: float = 0.5, visa_timeout_ms: int = 300, probe_exclusive_ports: bool = False, exclude: tuple = (), scanners: Dict[str, bool] = <factory>) -> None`
+### class `ScanOptions(skip_bluetooth=True, serial=True, visa=True, serial_timeout=0.5, visa_timeout_ms=300, probe_exclusive_ports=False, exclude=(), scanners=…, extra_visa=())`
 
 
-### class `ScanResult(found: List[Found] = <factory>, skipped: List[Found] = <factory>, unknown: List[Found] = <factory>, duration_s: float = 0.0, assignments: Dict[str, Found] = <factory>, missing: Dict[str, Dict[str, Any]] = <factory>) -> None`
+### class `ScanResult(found=…, skipped=…, unknown=…, duration_s=0.0, assignments=…, missing=…)`
 
-- `by_kind(self, kind: str) -> List[Found]`
+- `by_kind(self, kind)`
 
-### `assign_roles(result: ScanResult, saved_roles: Optional[Dict[str, Dict[str, Any]]] = None) -> ScanResult`
+### `assign_roles(result, saved_roles=None)`
 
 Match found devices to roles: by (kind, serial) first, then by kind.
 
-### `classify_idn(idn: str) -> Optional[str]`
+### `classify_idn(idn)`
 
-### `connect_all(settings=None, opts: Optional[ScanOptions] = None, roles=None, remember: bool = True, progress=None) -> Bench`
+### `connect_all(settings=None, opts=None, roles=None, remember=True, progress=None)`
 
 Scan, match roles (by serial, from the settings file), open everything.
 
-### `idn_query(port: str, eol: str, timeout: float, baudrate: int = 115200, quiet: float = 0.05) -> str`
+### `idn_query(port, eol, timeout, baudrate=115200, quiet=0.05)`
 
 ``*IDN?`` on a serial port with the given line ending ('' on no reply).
 
-### `open_found(f: Found) -> Any`
+### `lan_addresses(settings)`
+
+### `lan_resource(text)`
+
+What you type → a VISA resource: "192.168.1.10" → TCPIP::192.168.1.10::INSTR; "192.168.1.20,gpib0,5" (LAN–GPIB gateway) → TCPIP::192.168.1.20::gpib0,5::INSTR; full resources as given.
+
+### `open_found(f)`
 
 Open a found instrument with its add-on's opener (VISA instruments need none). Claims it first: if another app has it connected, raises ``claims.InUse`` without touching it.
 
-### `open_one(kind: str, serial: Optional[str] = None, opts: Optional[ScanOptions] = None)`
+### `open_one(kind, serial=None, opts=None)`
 
 Scan and open the first instrument of ``kind`` (optionally with ``serial``).
 
-### `probe_visa_resource(rm, res: str, opts: ScanOptions) -> Found`
+### `probe_visa_resource(rm, res, opts)`
 
-### `remember_roles(result: ScanResult, settings) -> None`
+### `remember_roles(result, settings)`
 
-### `reopen(f: Found) -> Any`
+### `reopen(f)`
 
 Open ``f`` again after it dropped off the bus (auto-reconnect).
 
-### `scan_all(opts: Optional[ScanOptions] = None, progress: Optional[Callable[[str], None]] = None, already_open: Optional[List[Found]] = None) -> ScanResult`
+### `scan_all(opts=None, progress=None, already_open=None)`
 
 ``already_open``: Found records of devices this session has open; they are listed without being probed again (an open COM port cannot be re-opened).
 
-### `scan_serial(opts: ScanOptions) -> Tuple[List[Found], List[Found], List[Found]]`
+### `scan_serial(opts)`
 
-### `scan_visa(opts: ScanOptions) -> Tuple[List[Found], List[Found]]`
+### `scan_visa(opts)`
 
-### `split_idn(idn: str) -> List[str]`
+### `split_idn(idn)`
 
-### `with_serial(port: str, baudrate: int, timeout: float, fn)`
+### `with_serial(port, baudrate, timeout, fn)`
 
 Open ``port`` through the hook, run ``fn(ser)``, always close. Exceptions -> None.
+
 
 ## `labtools.dsp`
 
 Signal metrics shared by the beat check, auto-tune and frequency monitor.
 
-```python
-from labtools import dsp
-```
-
-**Constants:** `FFT_UNITS`, `FFT_WINDOWS`
-
-### `amplitude_spectrum(v: np.ndarray, dt: float, window: str = hann, unit: str = dBV, impedance: float = 50.0)`
+### `amplitude_spectrum(v, dt, window='hann', unit='dBV', impedance=50.0)`
 
 Single-sided amplitude spectrum of a real record.
 
-### `carrier_to_pedestal_db(f: np.ndarray, p_dbm: np.ndarray, f0: float, exclude_hz: float, pedestal_hz: float) -> float`
+### `carrier_to_pedestal_db(f, p_dbm, f0, exclude_hz, pedestal_hz)`
 
 Carrier minus median pedestal level within ±pedestal_hz (higher is better).
 
-### `integrated_phase_rms(v: np.ndarray, dt: float, f0: Optional[float] = None, band: Tuple[float, float] = (10.0, 1000000.0)) -> float`
+### `integrated_phase_rms(v, dt, f0=None, band=(10.0, 1000000.0))`
 
 RMS residual phase (rad) integrated over ``band`` (lower is better).
 
-### `overlapping_adev(y_frac: Sequence[float], tau0: float, ms: Iterable[int] = (1, 2, 4, 8, 16))`
+### `overlapping_adev(y_frac, tau0, ms=(1, 2, 4, 8, 16))`
 
 Overlapping Allan deviation of fractional-frequency samples.
 
-### `peak_frequency_fft(v: np.ndarray, dt: float, fmin: float = 0.0, fmax: Optional[float] = None) -> float`
+### `peak_frequency_fft(v, dt, fmin=0.0, fmax=None)`
 
 Dominant frequency: Hann window + parabolic interpolation (from the notebook).
 
-### `quicklook(v: np.ndarray, dt: float, expected_hz: float, search_hz: float = 1000000.0)`
+### `quicklook(v, dt, expected_hz, search_hz=1000000.0)`
 
 Sub-bin frequency estimate. Returns (f_hz, sigma_f_hz, snr_db).
 
-### `residual_phase(v: np.ndarray, dt: float, f0: Optional[float] = None, lp_hz: Optional[float] = None) -> np.ndarray`
+### `residual_phase(v, dt, f0=None, lp_hz=None)`
 
 Demodulate at f0 and return the detrended, unwrapped phase (rad).
 
-### `servo_bump_db(f: np.ndarray, p_dbm: np.ndarray, f0: float, inner_hz: float = 10000.0, outer_hz: float = 1000000.0) -> float`
+### `servo_bump_db(f, p_dbm, f0, inner_hz=10000.0, outer_hz=1000000.0)`
 
 Highest point in the servo-bump annulus relative to the carrier (lower is better).
+
+
+## `labtools.gui`
+
+PySide6 GUI. Launch with ``python -m labtools.gui`` (add ``--sim`` for no hardware).
+
 
 ## `labtools.gui.addon_manager`
 
 Settings → Add-ons: scan the add-on folders, tick what this bench uses, install requirements.
 
-```python
-from labtools.gui import addon_manager
-```
-
-**Constants:** `STATE_TEXT`
-
 ### class `AddonManagerDialog(parent, settings)`
 
 - `add_folder(self)`
-- `remove_folder(self)`
-- `open_folder(self)`
-- `rescan(self)`
-- `hub_note(self, text)`
 - `apply_restart(self)`
 - `close_dialog(self)`
+- `hub_note(self, text)`
 - `install_selected(self)`
 - `new_from_template(self)`
-- `open_selected(self)`
+- `open_folder(self)`
 - `open_guide(self)`
+- `open_selected(self)`
+- `remove_folder(self)`
+- `rescan(self)`
 
-### class `InstallDialog(parent, reqs, title: str)`
+### class `InstallDialog(parent, reqs, title)`
 
 Runs ``pip install`` with the same Python as labtools and shows its output live.
 
@@ -675,994 +635,763 @@ Runs ``pip install`` with the same Python as labtools and shows its output live.
 
 Installer callback for the loader: show pip's progress, return True when it succeeded.
 
+
 ## `labtools.gui.app`
 
 Entry point: ``python -m labtools.gui [--sim] [--settings PATH] [--no-scan]``.
-
-```python
-from labtools.gui import app
-```
 
 ### `install_wheel_guard(app)`
 
 Number fields and dropdowns never change with the mouse wheel; the wheel scrolls the page instead.
 
-### `main(argv=None) -> int`
+### `main(argv=None)`
+
 
 ## `labtools.gui.cards`
 
 Reusable Overview building blocks for add-ons.
 
-```python
-from labtools.gui import cards
-```
-
-### class `OverviewPanel(hub, settings, main=None, title: str = '', right=None)`
+### class `OverviewPanel(hub, settings, main=None, title='', right=None)`
 
 Base for anything placed on the Overview page by an add-on.
 
-- `on_poll(self, role: str, d: Dict[str, Any]) -> None`
-- `on_devices_changed(self) -> None`
+- `on_devices_changed(self)`
+- `on_poll(self, role, d)`
 
 ### class `RoleCard(hub, settings, main=None)`
 
-- `transform(self, d: Dict[str, Any]) -> Tuple[Dict[str, Any], str, str]`
 - `on_devices_changed(self)`
 - `on_poll(self, role, d)`
+- `transform(self, d)`
+
 
 ## `labtools.gui.connections`
 
 Startup dialog: scan, show what was found, assign roles (by serial), connect.
 
-```python
-from labtools.gui import connections
-```
+### class `ConnectionsDialog(parent, settings, simulated=False, already_open=None, identify_hook=None, failed=None, connected=None)`
 
-**Constants:** `STATUS`
-
-### class `ConnectionsDialog(parent, settings, simulated: bool = False, already_open=None, identify_hook=None, failed=None, connected=None)`
-
-- `options(self) -> ScanOptions`
-- `rescan(self)`
 - `chosen(self)` — role -> Found from the combo boxes (scanned, saved, already connected, or a port picked by hand).
-- `disconnect_one(self, role)`
-- `reconnect_one(self, role)`
 - `connect_one(self, role)`
-- `swap_opls(self)`
+- `disconnect_one(self, role)`
 - `identify(self, role)`
 - `offline(self)`
+- `options(self)`
+- `reconnect_one(self, role)`
+- `rescan(self, only=None)` — only = "serial" / "visa": scan that bus alone and keep the other section's results.
+- `swap_opls(self)`
+
 
 ## `labtools.gui.log_window`
 
 Logs window: everything the app logs, for troubleshooting.
 
-```python
-from labtools.gui import log_window
-```
-
-**Constants:** `COLORS`, `LEVELS`
-
-### class `LogBuffer(maxlen: int = 20000)`
+### class `LogBuffer(maxlen=20000)`
 
 Process-wide log store (thread-safe enough: deque appends are atomic; Qt signal is queued).
 
-- `open_file(self, folder: str)`
-- `add(self, level: str, source: str, text: str)`
+- `add(self, level, source, text)`
+- `open_file(self, folder)`
 
 ### class `LogWindow(settings=None)`
 
-- `refill(self)`
 - `copy(self)`
+- `refill(self)`
 - `save(self)`
 
 ### `attach_hub(hub)`
 
 Event log and device states from the GUI hub.
 
-### `install(log_folder: str = '')`
+### `install(log_folder='')`
 
 Start capturing (call once, early).
+
 
 ## `labtools.gui.main_window`
 
 Main window shell: lock-chain bar, navigation, pages, status bar, instrument windows.
 
-```python
-from labtools.gui import main_window
-```
+### class `ChainPill(caption)`
 
-### class `ChainPill(caption: str)`
+- `set(self, text, state)`
 
-- `set(self, text: str, state: str)`
+### class `MainWindow(settings, simulated=False)`
 
-### class `MainWindow(settings, simulated: bool = False)`
-
-- `page_specs` *(property)*
-- `window_specs` *(property)*
-- `show_page(self, key)`
-- `open_window(self, key)`
-- `startup(self)` — Lab Tools never connects by itself: instruments connect only when you press Connect (in an instrument window or in Devices…). An instrument another app has connected can't be connected here.
-- `connect_saved(self, role)` — Connect the instrument saved for ``role`` (a window's Connect button). Not saved → Devices…
-- `open_finder(self, failed=None)` — Device finder. It does not scan by itself: it shows the saved assignments and the free ports for each role; press Rescan to probe.
+- `after_lock_sequence(self)` — Pages re-read their instruments after a sequence changed them.
+- `assign_unit(self, role, kind, serial)` — Point ``role`` at the unit with ``serial`` (OPL / laser dropdowns).
+- `change_data_folder(self)`
+- `closeEvent(self, e)` — Close and leave every instrument exactly as it is (outputs, locks, servos). The next start reconnects to the saved devices without changing them.
 - `connect_found(self, chosen, scan, remember=True, opened=None, only=False, on_done=None, after=None)` — Connect ``chosen`` roles. Opening instruments (and their on-connect hooks) runs in a background thread, so a slow or hung port never freezes the window. ``only=True`` leaves other roles alone.
 - `connect_role(self, role, f, on_done=None, after=None)` — Connect one role now (the device finder's per-device Connect button). ``after``: an Event to wait for first (the previous connection closing), waited for in the background.
+- `connect_saved(self, role)` — Connect the instrument saved for ``role`` (a window's Connect button). Not saved → Devices…
 - `disconnect_role(self, role)` — Close one role without touching the instrument; returns an Event set when it's closed.
-- `assign_unit(self, role, kind, serial)` — Point ``role`` at the unit with ``serial`` (OPL / laser dropdowns).
-- `open_logs(self)`
-- `switch_to_sim(self)`
 - `metadata(self)` — Bench state written into the header of every data file (labtools.datafile).
-- `after_lock_sequence(self)` — Pages re-read their instruments after a sequence changed them.
-- `toggle_rec(self, on)`
-- `safe_standby(self)`
-- `open_data_folder(self)`
-- `change_data_folder(self)`
-- `open_addons(self)`
 - `open_addon_folder(self)`
+- `open_addons(self)`
+- `open_data_folder(self)`
+- `open_finder(self, failed=None)` — Device finder. It does not scan by itself: it shows the saved assignments and the free ports for each role; press Rescan to probe.
 - `open_guide(self)`
+- `open_logs(self)`
+- `open_window(self, key)`
+- `page_specs`
 - `restart(self)` — Close (instruments left exactly as they are) and start again.
-- `closeEvent(self, e)` — Close and leave every instrument exactly as it is (outputs, locks, servos). The next start reconnects to the saved devices without changing them.
+- `safe_standby(self)`
+- `show_page(self, key)`
+- `startup(self)` — Lab Tools never connects by itself: instruments connect only when you press Connect (in an instrument window or in Devices…). An instrument another app has connected can't be connected here.
+- `switch_to_sim(self)`
+- `toggle_rec(self, on)`
+- `window_specs`
 
-### `saved_found(role: str, s: dict)`
+### `saved_found(role, s)`
 
 A discovery.Found rebuilt from a saved role entry (no scan).
+
 
 ## `labtools.gui.options_panel`
 
 Setup tab built from a driver's ``OPTIONS`` table (see labtools.core.options).
 
-```python
-from labtools.gui import options_panel
-```
+### class `OptionsPanel(hub, role, columns=2, intro='', groups=None, exclude_groups=None, keys=None)`
 
-### class `OptionsPanel(hub, role: str, columns: int = 2, intro: str = '', groups: Optional[List[str]] = None, exclude_groups: Optional[List[str]] = None, keys: Optional[List[str]] = None)`
-
+- `read_all(self)`
+- `read_one(self, key)`
 - `refresh(self)`
 - `showEvent(self, e)` — Options are read the first time the tab is actually shown, not when the window opens (some instruments flag an error for every setting they don't support).
-- `write(self, key: str, value: Any)`
-- `read_one(self, key: str)`
-- `read_all(self)`
+- `write(self, key, value)`
+
 
 ## `labtools.gui.page_base`
 
 Base class for main-window pages.
 
-```python
-from labtools.gui import page_base
-```
-
 ### class `Page(hub, settings, main=None)`
 
 A scrollable page bound to one or more roles. Subclasses build ``self.content``.
 
-- `header(self, title: str, sub: str = '', pills=(), buttons=())`
-- `on_poll(self, role: str, data: dict)`
-- `on_devices_changed(self)`
 - `call(self, fn, on_done=None, log=None, role=None)`
-- `connected` *(property)*
-- `save_snapshot_csv(self, role: Optional[str] = None)`
-- `remember_state(self, role: Optional[str] = None)` — Read the device snapshot and store it as 'last session' in the settings file.
-- `restore_last_session(self, role: Optional[str] = None)`
+- `connected`
+- `header(self, title, sub='', pills=(), buttons=())`
+- `on_devices_changed(self)`
+- `on_poll(self, role, data)`
+- `remember_state(self, role=None)` — Read the device snapshot and store it as 'last session' in the settings file.
+- `restore_last_session(self, role=None)`
+- `save_snapshot_csv(self, role=None)`
+
+
+## `labtools.gui.pages`
+
 
 ## `labtools.gui.pages.overview`
 
 Overview: panels contributed by the add-ons, the bench-instrument table and the event log.
-
-```python
-from labtools.gui.pages import overview
-```
 
 ### class `OverviewPage(hub, settings, main=None)`
 
 - `on_devices_changed(self)`
 - `on_poll(self, role, d)`
 
+
 ## `labtools.gui.plots`
 
 Plot widget used everywhere in the GUI.
 
-```python
-from labtools.gui import plots
-```
+### class `BenchPlot(height=170, ylabel='', xlabel='', title='')`
 
-### class `BenchPlot(height: int = 170, ylabel: str = '', xlabel: str = '', title: str = '')`
-
-- `set_labels(self, ylabel: str = '', xlabel: str = '') -> None`
+- `save_csv(self, path=None)`
+- `save_png(self, path=None)`
+- `set_labels(self, ylabel='', xlabel='')`
 - `wheelEvent(self, ev)`
-- `save_png(self, path: Optional[str] = None) -> Optional[str]`
-- `save_csv(self, path: Optional[str] = None) -> Optional[str]`
 
 ### class `BenchViewBox(parent=None, border=None, lockAspect=False, enableMouse=True, invertY=False, enableMenu=True, name=None, invertX=False, defaultPadding=0.02)`
 
 Wheel and drag only act with Ctrl held; double-click re-enables auto-range.
 
-- `wheelEvent(self, ev, axis=None)`
-- `mouseDragEvent(self, ev, axis=None)`
 - `mouseDoubleClickEvent(self, ev)`
+- `mouseDragEvent(self, ev, axis=None)`
 - `raiseContextMenu(self, ev)`
+- `wheelEvent(self, ev, axis=None)`
+
 
 ## `labtools.gui.reference_panel`
 
 Overview panel: which instruments use the 10 MHz (GPS) reference, and whether it is on.
 
-```python
-from labtools.gui import reference_panel
-```
-
-**Constants:** `MODE_TEXT`
-
 ### class `ReferencePanel(hub, settings, main=None)`
 
+- `apply_saved(self, role, opt)` — On connect: select the chosen reference the way unticking and re-ticking does (internal, then external), because some instruments report external after power-up but only lock once it is re-selected.
+- `on_poll(self, role, d)`
 - `rebuild(self)`
 - `saved(self, role)` — The reference you chose for this role (True / False), or None if you never set it here.
-- `apply_saved(self, role, opt)` — On connect: select the chosen reference the way unticking and re-ticking does (internal, then external), because some instruments report external after power-up but only lock once it is re-selected.
 - `set_ref(self, role, opt, on)`
-- `on_poll(self, role, d)`
 
-### `reference_state(hub) -> Dict[str, Any]`
+### `reference_state(hub)`
 
 {role: {input, mode, in_use}} for every declared reference user (used in data-file headers).
+
 
 ## `labtools.gui.theme`
 
 Dark instrument theme (matches the mockups).
 
-```python
-from labtools.gui import theme
-```
-
-**Constants:** `BAD`, `BAD_BG`, `BG`, `BLUE`, `BLUE_BTN`, `CHROME`, `DIM`, `FONT_MONO`, `FONT_SANS`, `IDLE`, `IDLE_BG`, `INPUT`, `LINE`, `LINE2`, `MUTED`, `OK`, `OK_BG`, `PANEL`, `PILL`, `PLOT1`, `PLOT2`, `PLOT3`, `TEXT`, `WARN`, `WARN_BG`
 
 ## `labtools.gui.widgets`
 
 Small reusable widgets + helpers that persist field values to the settings file.
 
-```python
-from labtools.gui import widgets
-```
-
-**Constants:** `CONFIRM`
-
-### class `DiffDialog(parent, title: str, intro: str, rows: List[Tuple], ok_text: str = Write checked)`
+### class `DiffDialog(parent, title, intro, rows, ok_text='Write checked')`
 
 Rows (key, live, saved [, note]) with a checkbox each. ``selected()`` → keys.
 
-- `selected(self) -> List[str]`
+- `selected(self)`
 
-### class `EngEdit(value: float = 0.0, unit: str = '')`
+### class `EngEdit(value=0.0, unit='')`
 
 Number field + unit dropdown (e.g. 1 | mHz). value() / setValue() are in base units (Hz, s, V …). Typing an SI suffix in the number ("1.5m", "2e-6") still works and moves the dropdown to match. Signals: editingFinished (number entered or unit picked), valueChanged(float), textEdited(str).
 
-- `value(self) -> float`
-- `setValue(self, v: float)`
-- `hasFocus(self) -> bool`
-- `setToolTip(self, tip: str)`
-- `text(self) -> str`
+- `hasFocus(self)`
+- `setToolTip(self, tip)`
+- `setValue(self, v)`
+- `text(self)`
+- `value(self)`
 
-### class `History(maxlen: int = 3600)`
+### class `History(maxlen=3600)`
 
 Rolling time series for trend plots.
 
 - `add(self, **vals)`
-- `series(self, key: str)`
+- `series(self, key)`
 
-### class `LogView(max_lines: int = 2000)`
+### class `LogView(max_lines=2000)`
 
-- `add(self, tag: str, msg: str)`
+- `add(self, tag, msg)`
 
-### class `NumEdit(value: float = 0.0, unit: str = '')`
+### class `NumEdit(value=0.0, unit='')`
 
 Plain number field (dB, ratios, counts …) with a fixed unit label; up to 7 significant digits.
 
-### class `Panel(title: str = '', right: Optional[QWidget] = None)`
+
+### class `Panel(title='', right=None)`
 
 Rounded card with a title row; add widgets to ``.body``.
 
-- `add(self, w, stretch: int = 0)` — Add a widget or layout. stretch > 0 lets it take the panel's spare height (e.g. a plot that should fill the window) instead of the spacer that normally keeps content at the top.
-- `set_title(self, text: str)`
-- `add_right(self, w: QWidget)`
+- `add(self, w, stretch=0)` — Add a widget or layout. stretch > 0 lets it take the panel's spare height (e.g. a plot that should fill the window) instead of the spacer that normally keeps content at the top.
+- `add_right(self, w)`
+- `set_title(self, text)`
 
-### class `Pill(text: str = '', state: str = idle)`
+### class `Pill(text='', state='idle')`
 
-- `set(self, text: str, state: str = idle)`
+- `set(self, text, state='idle')`
 
-### class `Readout(caption: str, value: str = '—', big: bool = False, unit: str = '')`
+### class `Readout(caption, value='—', big=False, unit='')`
 
 Caption over a monospaced value.
 
-- `set_si(self, value: Any, unit: Optional[str] = None, digits: int = 6, color: Optional[str] = None)` — Value in SI notation with a prefix (12.5 MHz, 340 µW, 2.1 ns).
-- `set(self, value: Any, fmt: str = '{}', color: Optional[str] = None)` — ``fmt`` is a format string, or ``"si:<unit>[:<scale>[:<digits>]]"`` for SI notation (value × scale shown with a prefix, e.g. "si:Hz:1e6" for a value given in MHz).
+- `set(self, value, fmt='{}', color=None)` — ``fmt`` is a format string, or ``"si:<unit>[:<scale>[:<digits>]]"`` for SI notation (value × scale shown with a prefix, e.g. "si:Hz:1e6" for a value given in MHz).
+- `set_si(self, value, unit=None, digits=6, color=None)` — Value in SI notation with a prefix (12.5 MHz, 340 µW, 2.1 ns).
 
-### class `Seg(options: Sequence[str], current: int = 0)`
+### class `Seg(options, current=0)`
 
 Segmented button group. ``changed`` emits the selected index.
 
-- `index(self) -> int`
-- `set_index(self, i: int, emit: bool = False)`
+- `index(self)`
+- `set_index(self, i, emit=False)`
 
-### class `StepRow(num: int, title: str)`
+### class `StepRow(num, title)`
 
-- `set(self, status: str, detail: str = '')`
+- `set(self, status, detail='')`
 
-### `bind(settings, key: str, w: QWidget, default: Any = None) -> QWidget`
+### `bind(settings, key, w, default=None)`
 
 Load the saved value into ``w`` and save every change (autosaved settings file).
 
-### `button(text: str, kind: str = '', slot: Optional[Callable] = None, tip: str = '') -> QPushButton`
+### `button(text, kind='', slot=None, tip='')`
 
-### `combo(items: Iterable, current: Any = None) -> QComboBox`
+### `combo(items, current=None)`
 
-### `confirm(parent, title: str, text: str, ok_text: str = Continue, danger: bool = False) -> bool`
+### `confirm(parent, title, text, ok_text='Continue', danger=False)`
 
 Yes/no question. Returns True straight away when confirmations are switched off.
 
-### `confirm_checks(parent, title: str, text: str, checks: Sequence[str], ok_text: str = Turn on) -> bool`
+### `confirm_checks(parent, title, text, checks, ok_text='Turn on')`
 
 Confirmation that needs every checkbox ticked. Skipped when confirmations are off.
 
-### `dspin(value: float = 0.0, lo: float = -1000000000000.0, hi: float = 1000000000000.0, decimals: int = 4, step: float = 0.1, suffix: str = '') -> QDoubleSpinBox`
+### `dspin(value=0.0, lo=-1000000000000.0, hi=1000000000000.0, decimals=4, step=0.1, suffix='')`
 
-### `field(caption: str, widget: QWidget) -> QWidget`
+### `field(caption, widget)`
 
-### `fmt_num(v, f: str = '{:.4f}') -> str`
+### `fmt_num(v, f='{:.4f}')`
 
-### `grid(items: Sequence[QWidget], cols: int = 3, spacing: int = 10) -> QGridLayout`
+### `grid(items, cols=3, spacing=10)`
 
-### `hbox(*items, stretch_end: bool = False, spacing: int = 8) -> QHBoxLayout`
+### `hbox(*items, stretch_end=False, spacing=8)`
 
-### `ispin(value: int = 0, lo: int = 0, hi: int = 1000000000, suffix: str = '') -> QSpinBox`
+### `ispin(value=0, lo=0, hi=1000000000, suffix='')`
 
-### `label(text: str = '', kind: str = lbl, wrap: bool = False) -> QLabel`
+### `label(text='', kind='lbl', wrap=False)`
 
-### `mark_changed(w: QWidget, changed: bool) -> None`
+### `mark_changed(w, changed)`
 
-### `notice(parent, title: str, text: str) -> None`
+### `notice(parent, title, text)`
 
 Information the user asked for (always shown).
 
-### `pen(color: str, width: float = 1.5, dash: bool = False)`
+### `pen(color, width=1.5, dash=False)`
 
-### `plot(height: int = 170, ylabel: str = '', xlabel: str = '', title: str = '')`
+### `plot(height=170, ylabel='', xlabel='', title='')`
 
 Bench plot: auto-range, Ctrl+wheel zoom, SI-prefixed axes for SI units, right-click export.
 
-### `scroll(widget: QWidget) -> QScrollArea`
+### `scroll(widget)`
 
-### `set_combo_data(c: QComboBox, value: Any) -> None`
+### `set_combo_data(c, value)`
 
-### `set_row(t: QTableWidget, r: int, values: Sequence[Any], colors: Optional[Dict[int, str]] = None)`
+### `set_row(t, r, values, colors=None)`
 
-### `table(headers: Sequence[str], rows: int = 0, stretch_last: bool = True) -> QTableWidget`
+### `table(headers, rows=0, stretch_last=True)`
 
-### `vbox(*items, spacing: int = 10, margins=(0, 0, 0, 0)) -> QVBoxLayout`
+### `vbox(*items, spacing=10, margins=(0, 0, 0, 0))`
+
+
+## `labtools.gui.windows`
+
 
 ## `labtools.gui.windows.base`
 
 Base for separate instrument windows (scopes, analyzers, generators, meter, SuperK).
 
-```python
-from labtools.gui.windows import base
-```
-
 ### class `InstrumentWindow(hub, settings, main=None)`
 
-- `make_toolbar(self, items=())` — Top bar: buttons (text, kind, slot) or widgets, then a connection pill + address.
-- `make_body(self, margins=(16, 14, 16, 16))`
-- `add_tabs(self, main, setup_intro: str = '', extra=())` — Main controls in a "Control" tab and every driver option in a "Setup" tab.
-- `connected` *(property)*
-- `data_path(self, stem: str, ext: str = csv) -> str`
-- `save_columns(self, stem: str, header, columns, ask: bool = True, meta=None)` — CSV with the bench-state header (see labtools.datafile).
-- `on_poll(self, d)`
-- `on_devices_changed(self)`
+- `add_tabs(self, main, setup_intro='', extra=(), setup=True)` — Main controls in a "Control" tab and every driver option in a "Setup" tab (setup=False: no Setup tab, for instruments whose settings live on their own tabs).
 - `call(self, fn, on_done=None, log=None)`
 - `closeEvent(self, e)`
+- `connected`
+- `data_path(self, stem, ext='csv')`
+- `make_body(self, margins=(16, 14, 16, 16))`
+- `make_toolbar(self, items=())` — Top bar: buttons (text, kind, slot) or widgets, then a connection pill + address.
+- `on_devices_changed(self)`
+- `on_poll(self, d)`
+- `save_columns(self, stem, header, columns, ask=True, meta=None)` — CSV with the bench-state header (see labtools.datafile).
 - `showEvent(self, e)`
+
 
 ## `labtools.gui.worker`
 
 One worker thread per device: a job queue plus a ~1 Hz poll.
 
-```python
-from labtools.gui import worker
-```
+### class `DeviceWorker(role, device, poll_s=1.0, reopen=None, on_reopen=None)`
 
-### class `DeviceWorker(role: str, device: Any, poll_s: float = 1.0, reopen: Optional[Callable[[], Any]] = None, on_reopen: Optional[Callable[[Any], None]] = None)`
-
-- `call(self, fn: Callable[[Any], Any], on_done: Optional[Callable[[Any], None]] = None, on_error: Optional[Callable[[Exception], None]] = None) -> None`
-- `stop(self, safe: bool = True, timeout: float = 5.0, wait: bool = True) -> threading.Event` — Close the device in its own thread. Pending jobs are dropped first, so a backlog (or one slow call) doesn't hold up closing. ``wait=False`` returns at once with an Event set when it's closed.
+- `call(self, fn, on_done=None, on_error=None)`
+- `stop(self, safe=True, timeout=5.0, wait=True)` — Close the device in its own thread. Pending jobs are dropped first, so a backlog (or one slow call) doesn't hold up closing. ``wait=False`` returns at once with an Event set when it's closed.
 
 ### class `Hub(settings)`
 
 All workers, the event log and the poll logger.
 
-- `attach(self, role: str, device: Any, found=None, poll_s: float = 1.0, reopen=None, on_reopen=None) -> DeviceWorker`
-- `detach(self, role: str, safe: bool = True, wait: bool = True)` — Stop the role's worker. With ``wait=False`` the window never blocks: the returned Event is set once the instrument is closed.
-- `close_all(self, safe: bool = True, timeout: float = 2.0)` — Close every instrument in parallel and wait at most ``timeout`` seconds in total (worker threads are daemons, so one stuck on a slow port can't stop the app from exiting).
-- `has(self, role: str) -> bool`
-- `device(self, role: str)`
-- `call(self, role: str, fn, on_done=None, on_error=None, log: Optional[str] = None)`
-- `last(self, role: str) -> Dict[str, Any]`
-- `emit_log(self, tag: str, msg: str)`
-- `start_logging(self, folder: str)`
+- `attach(self, role, device, found=None, poll_s=1.0, reopen=None, on_reopen=None)`
+- `call(self, role, fn, on_done=None, on_error=None, log=None)`
+- `close_all(self, safe=True, timeout=2.0)` — Close every instrument in parallel and wait at most ``timeout`` seconds in total (worker threads are daemons, so one stuck on a slow port can't stop the app from exiting).
+- `detach(self, role, safe=True, wait=True)` — Stop the role's worker. With ``wait=False`` the window never blocks: the returned Event is set once the instrument is closed.
+- `device(self, role)`
+- `emit_log(self, tag, msg)`
+- `has(self, role)`
+- `last(self, role)`
+- `start_logging(self, folder)`
 - `stop_logging(self)`
+
 
 ## `labtools.settings`
 
 Auto-saved settings file.
 
-```python
-from labtools import settings
-```
-
-**Constants:** `APP_NAME`, `SCHEMA_VERSION`
-
-### class `Settings(path: Optional[os.PathLike] = None, autosave_delay: float = 1.0, autosave: bool = True)`
+### class `Settings(path=None, autosave_delay=1.0, autosave=True)`
 
 Dotted-key settings store with debounced atomic autosave.
 
-- `load(self) -> None`
-- `save(self) -> Path` — Write now (atomic). Returns the path written.
-- `flush(self) -> None` — Save if anything changed since the last write.
-- `get(self, key: str, default: Any = None) -> Any`
-- `set(self, key: str, value: Any) -> None`
-- `update(self, key: str, values: Dict[str, Any]) -> None`
-- `delete(self, key: str) -> None`
-- `on_change(self, cb: Callable[[str, Any], None]) -> None`
-- `role(self, role: str) -> Dict[str, Any]`
-- `set_role(self, role: str, kind: str, serial: str, model: str = '', address: str = '') -> None`
-- `save_device_state(self, role: str, snapshot: Dict[str, Any]) -> None`
-- `device_state(self, role: str) -> Dict[str, Any]`
+- `delete(self, key)`
+- `device_state(self, role)`
+- `flush(self)` — Save if anything changed since the last write.
+- `get(self, key, default=None)`
+- `load(self)`
+- `on_change(self, cb)`
+- `role(self, role)`
+- `save(self)` — Write now (atomic). Returns the path written.
+- `save_device_state(self, role, snapshot)`
+- `set(self, key, value)`
+- `set_role(self, role, kind, serial, model='', address='')`
+- `update(self, key, values)`
 
-### `default_data_dir() -> Path`
+### `default_data_dir()`
 
 Where recordings, scans and captures go unless the user picks a folder.
 
-### `default_settings_path() -> Path`
+### `default_settings_path()`
 
-## `labtools.sim.base`
-
-Building blocks for simulated instruments (used by every add-on's ``sim.py``).
-
-```python
-from labtools.sim import base
-```
-
-### class `OptionStore(defaults=None)`
-
-Remembers ``HEADER value`` writes and answers ``HEADER?`` with them.
-
-- static `key(header: str) -> str`
-- `get(self, header, default=None)`
-- `set(self, header, value)`
-- `handle(self, cmd: str)`
-
-### class `SCPIModel()`
-
-Base for VISA models: ``handle(cmd) -> reply | None`` (bytes for binary blocks).
-
-- `handle(self, cmd: str)`
-- `binary(self, cmd)`
-
-### class `SilentModel()`
-
-A GPIB address that never answers (exercises the 'unknown' path).
-
-### `null_generator()`
-
-### `num(s: str) -> float`
-
-First number in a command argument ('500MV' -> 500.0, '2.5E-6S' -> 2.5e-06).
-
-## `labtools.sim.fakeio`
-
-Byte-level fake serial port and fake VISA resource manager.
-
-```python
-from labtools.sim import fakeio
-```
-
-### class `FakeResource(name: str, model)`
-
-- `write(self, cmd: str)`
-- `read(self) -> str`
-- `query(self, cmd: str) -> str`
-- `read_raw(self) -> bytes`
-- `read_stb(self) -> int`
-- `query_binary_values(self, cmd, datatype=B, is_big_endian=False, container=<class list>, **kw)`
-- `clear(self)`
-- `close(self)`
-
-### class `FakeResourceManager(models: Dict[str, object])`
-
-- `list_resources(self, query: str = '?*::INSTR')`
-- `open_resource(self, name: str, **kw)`
-- `close(self)`
-
-### class `FakeSerial(port: str, handler: Callable[[bytes], bytes], terminator: bytes = b'\r', baudrate: int = 115200, timeout: float = 1.0, expected_baud: Optional[int] = None, serial_number: str = '', strip_lf: bool = True)`
-
-Implements the subset of pyserial the drivers use.
-
-- `in_waiting` *(property)*
-- `write(self, data: bytes) -> int`
-- `read(self, n: int = 1) -> bytes`
-- `read_until(self, expected: bytes = b'\n', size: Optional[int] = None) -> bytes`
-- `flush(self)`
-- `reset_input_buffer(self)`
-- `reset_output_buffer(self)`
-- `close(self)`
-
-### class `TextDevice()`
-
-Base for ASCII command/response simulators.
-
-- `handle(self, cmd: str) -> Optional[str]`
-
-### `visa_timeout()`
-
-## `labtools.sim.world`
-
-The simulated bench. The shell provides an empty world; each add-on's ``sim.py`` fills it.
-
-```python
-from labtools.sim import world
-```
-
-### class `World(speed: float = 1.0, cavity_tau_s: float = 3.0)`
-
-- `add_serial(self, info: PortInfo, handler, terminator: bytes = b'\r', expected_baud: int = 115200, strip_lf: bool = True) -> None`
-- `add_visa(self, resource: str, model) -> None`
-- `add_rf_line(self, fn: Callable[[], List[Tuple[float, float]]]) -> None`
-- `on_uninstall(self, fn: Callable[[], None]) -> None`
-- `rf_lines(self) -> List[Tuple[float, float]]`
-- `beat_offset_hz(self, opl) -> float`
-- `beat_phase_rms(self) -> float`
-- `pzt_out(self) -> float`
-- `ports(self) -> List[PortInfo]`
-- `serial_factory(self, port: str, baudrate: int = 115200, timeout: float = 1.0)`
-
-### `get_world() -> Optional[World]`
-
-### `install(speed: float = 1.0, cavity_tau_s: float = 3.0, settings=None) -> World`
-
-Route discovery and drivers to a simulated bench built by the loaded add-ons.
-
-### `uninstall() -> None`
 
 ## `labtools_addons.aq6370c`
 
 Yokogawa AQ6370C optical spectrum analyzer over GPIB.
 
-```python
-from labtools_addons import aq6370c
-```
-
-**Constants:** `SENSITIVITIES`
-
 ### `register(api)`
+
 
 ## `labtools_addons.aq6370c.driver`
 
 Yokogawa AQ6370C optical spectrum analyzer (GPIB, SCPI).
 
-```python
-from labtools_addons.aq6370c import driver
-```
+### class `AQ6370C(resource=None, inst=None, timeout_ms=60000, sweep_timeout_s=1800)`
 
-**Constants:** `ANALYSES`, `RESOLUTIONS_NM`, `SENSITIVITIES`
-
-### class `AQ6370C(resource: Optional[str] = None, inst=None, timeout_ms: int = 60000, sweep_timeout_s: float = 1800)`
-
-- `close(self) -> None`
-- `w(self, c)`
-- `identify(self) -> Identity`
+- `abort(self)`
+- `analyze(self, category, timeout_s=60.0)` — Run one analysis on the active trace (manual: :CALCulate:CATegory, :CALCulate[:IMMediate], :CALCulate:DATA?). Returns {"label", "fields", "values"} or, per channel, {"rows": [...]}. Wavelengths come back in metres and are converted to nm here.
+- `auto_measure(self, timeout_s=180.0)` — AUTO measurement (manual: :INITiate:SMODe AUTO;:INITiate): the OSA sets its own center wavelength, span, reference level and resolution for the signal at its input, then sweeps. Completion is bit 4 of the operation event register (:STATus:OPERation:EVENt?, cleared by reading). Returns the settings it chose and the trace.
+- `close(self)`
+- `configure(self, center_nm=None, span_nm=None, resolution_nm=None, sensitivity=None, points=None, ref_dbm=None, level_scale=None)`
+- `fetch_trace(self, trace='TRA')`
+- `get_level_scale(self)`
+- `identify(self)`
+- `peak(self, trace='TRA')`
+- `poll(self)` — Fast status read used by the GUI at ~1 Hz. Defaults to snapshot().
+- `repeat_sweep(self, trace='TRA')`
 - `reset(self)`
-- `configure(self, center_nm=None, span_nm=None, resolution_nm=None, sensitivity=None, points=None, ref_dbm=None, level_scale=None) -> None`
 - `set_center_nm(self, nm)`
-- `set_span_nm(self, nm)`
+- `set_level_scale(self, scale='log')` — 'log' (dBm) or 'lin' (linear power) on the instrument; traces follow the scale.
+- `set_points(self, n)`
 - `set_range_nm(self, a, b)`
 - `set_resolution_nm(self, nm)`
 - `set_sensitivity(self, mode)`
-- `set_points(self, n)`
-- `settings(self) -> Dict[str, Any]`
-- `single_sweep(self, trace: str = TRA) -> bool`
-- `repeat_sweep(self, trace=TRA)`
-- `abort(self)`
-- `fetch_trace(self, trace: str = TRA) -> Tuple[np.ndarray, np.ndarray]`
-- `sweep_and_fetch(self, trace=TRA)`
-- `peak(self, trace: str = TRA) -> Tuple[float, float]`
-- `width_at(self, thresh_db: float = 3.0, trace: str = TRA) -> float`
-- `set_level_scale(self, scale: str = log) -> None` — 'log' (dBm) or 'lin' (linear power) on the instrument; traces follow the scale.
-- `get_level_scale(self) -> Optional[str]`
-- `analyze(self, category: str, timeout_s: float = 60.0) -> Dict[str, Any]` — Run one analysis on the active trace (manual: :CALCulate:CATegory, :CALCulate[:IMMediate], :CALCulate:DATA?). Returns {"label", "fields", "values"} or, per channel, {"rows": [...]}. Wavelengths come back in metres and are converted to nm here.
-- `poll(self) -> Dict[str, Any]`
-- `snapshot(self) -> Dict[str, Any]`
+- `set_span_nm(self, nm)`
+- `settings(self)`
+- `single_sweep(self, trace='TRA')`
+- `snapshot(self)`
+- `sweep_and_fetch(self, trace='TRA')`
+- `w(self, c)`
+- `width_at(self, thresh_db=3.0, trace='TRA')`
+
 
 ## `labtools_addons.aq6370c.sim`
 
 Simulator for this add-on: models answer the same commands as the real instrument.
 
-```python
-from labtools_addons.aq6370c import sim
-```
-
 ### class `AQ6370Model()`
 
 - `handle(self, c)`
 
-### `install(world) -> None`
+### `install(world)`
+
 
 ## `labtools_addons.aq6370c.window`
 
 Yokogawa AQ6370C optical spectrum analyzer — separate window.
 
-```python
-from labtools_addons.aq6370c import window
-```
-
-**Constants:** `SENSITIVITIES`
-
 ### class `OSAWindow(hub, settings, main=None)`
 
+- `apply(self)`
+- `auto(self)` — AUTO measurement: the OSA finds the signal and sets center, span, reference level and resolution; the fields are updated from what it chose and the plot is auto-scaled.
+- `fetch(self)`
 - `on_devices_changed(self)`
 - `on_poll(self, d)`
-- `set_scale(self, i)`
 - `read(self)`
-- `apply(self)`
-- `sweep(self)`
 - `repeat(self)`
-- `fetch(self)`
-- `save(self)`
 - `run_analysis(self)`
+- `save(self)`
 - `save_analysis(self)`
+- `set_scale(self, i)`
+- `sweep(self)`
+
 
 ## `labtools_addons.hp8563e`
 
 HP 8563E spectrum analyzer over GPIB.
 
-```python
-from labtools_addons import hp8563e
-```
-
-**Constants:** `POINTS`
-
 ### `register(api)`
+
 
 ## `labtools_addons.hp8563e.driver`
 
 HP / Agilent 8563E spectrum analyzer (GPIB, HP proprietary commands).
 
-```python
-from labtools_addons.hp8563e import driver
-```
+### class `HP8563E(resource=None, inst=None, timeout_ms=30000, sweep_timeout_s=120)`
 
-**Constants:** `POINTS`
-
-### class `HP8563E(resource: Optional[str] = None, inst=None, timeout_ms: int = 30000, sweep_timeout_s: float = 120)`
-
-- `close(self) -> None`
-- `w(self, cmd)`
-- `qf(self, cmd) -> Optional[float]`
-- `identify(self) -> Identity`
-- `reset(self)`
-- `write_option(self, key, value=None, readback=True)`
+- `amplitude_unit(self)`
 - `clear(self)`
-- `configure(self, center_hz=None, span_hz=None, ref_dbm=None, rbw_hz=None, vbw_hz=None, atten_db=None, sweep_time_s=None) -> None`
+- `close(self)`
+- `configure(self, center_hz=None, span_hz=None, ref_dbm=None, rbw_hz=None, vbw_hz=None, atten_db=None, sweep_time_s=None)`
+- `continuous(self)`
+- `ext_ref(self)`
+- `fetch_trace(self, trace='TRA')`
+- `get_scale(self)`
+- `identify(self)`
+- `marker_at(self, f_hz)`
+- `markers_off(self)`
+- `next_peak(self)`
+- `peak_search(self)`
+- `poll(self)` — Fast status read used by the GUI at ~1 Hz. Defaults to snapshot().
+- `qf(self, cmd)`
+- `reset(self)`
+- `set_averaging(self, count=10, enable=True)`
 - `set_center_hz(self, f)`
+- `set_detector(self, mode='POS')`
+- `set_ext_ref(self, on)`
+- `set_rbw_hz(self, f)`
+- `set_ref_dbm(self, d)`
+- `set_scale(self, scale='log', db_per_div=10)` — 'log' → LG n dB/div with dBm; 'lin' → LN with watts (traces then come back in W).
 - `set_span_hz(self, f)`
 - `set_start_stop(self, a, b)`
-- `set_ref_dbm(self, d)`
-- `set_rbw_hz(self, f)`
+- `set_trace_mode(self, mode='CLRW', trace='TRA')`
 - `set_vbw_hz(self, f)`
-- `set_detector(self, mode=POS)`
-- `set_trace_mode(self, mode=CLRW, trace=TRA)`
-- `set_averaging(self, count=10, enable=True)`
-- `set_scale(self, scale: str = log, db_per_div: float = 10) -> None` — 'log' → LG n dB/div with dBm; 'lin' → LN with watts (traces then come back in W).
-- `get_scale(self) -> Optional[str]`
-- `amplitude_unit(self) -> str`
-- `set_ext_ref(self, on: bool) -> None`
-- `ext_ref(self) -> Optional[bool]`
-- `settings(self) -> Dict[str, Optional[float]]`
-- `single_sweep(self) -> bool`
-- `continuous(self)`
-- `fetch_trace(self, trace: str = TRA) -> Tuple[np.ndarray, np.ndarray]`
-- `sweep_and_fetch(self, trace: str = TRA)`
-- `peak_search(self) -> Tuple[Optional[float], Optional[float]]`
-- `next_peak(self)`
-- `marker_at(self, f_hz: float) -> Optional[float]`
-- `markers_off(self)`
-- `stitched_sweep(self, start_hz: float, stop_hz: float, resolution_hz: Optional[float] = None, total_points: Optional[int] = None, rbw_hz=None, vbw_hz=None, stop_event=None, progress=None) -> Dict[str, np.ndarray]`
-- `poll(self) -> Dict[str, Any]`
-- `snapshot(self) -> Dict[str, Any]`
+- `settings(self)`
+- `single_sweep(self)`
+- `snapshot(self)`
+- `stitched_sweep(self, start_hz, stop_hz, resolution_hz=None, total_points=None, rbw_hz=None, vbw_hz=None, stop_event=None, progress=None)`
+- `sweep_and_fetch(self, trace='TRA')`
+- `w(self, cmd)`
+- `write_option(self, key, value=None, readback=True)`
+
 
 ## `labtools_addons.hp8563e.sim`
 
 Simulator for this add-on: models answer the same commands as the real instrument.
 
-```python
-from labtools_addons.hp8563e import sim
-```
-
 ### class `HP8563EModel(world)`
 
 - `handle(self, c)`
 
-### `install(world) -> None`
+### `install(world)`
+
 
 ## `labtools_addons.hp8563e.window`
 
 HP 8563E spectrum analyzer — separate window.
 
-```python
-from labtools_addons.hp8563e import window
-```
-
 ### class `SAWindow(hub, settings, main=None)`
 
+- `apply(self)`
+- `marker_at(self)`
+- `next_peak(self)`
 - `on_devices_changed(self)`
 - `on_poll(self, d)`
-- `set_scale(self, i)`
-- `set_ref(self, on)`
+- `peak(self)`
+- `preset(self)`
 - `read(self)`
-- `apply(self)`
+- `save(self)`
 - `set_avg(self)`
 - `set_mode(self, i)`
-- `sweep(self)` — Single: take one sweep and read it. Continuous: the analyzer is free-running, just read the trace.
-- `peak(self)`
-- `next_peak(self)`
-- `marker_at(self)`
-- `save(self)`
-- `preset(self)`
+- `set_ref(self, on)`
+- `set_scale(self, i)`
 - `stitched(self)`
 - `stop_stitched(self)`
+- `sweep(self)` — Single: take one sweep and read it. Continuous: the analyzer is free-running, just read the trace.
+
 
 ## `labtools_addons.jds6600`
 
 Koolertron GH-CJDS66 (JDS6600 family) function generator.
 
-```python
-from labtools_addons import jds6600
-```
-
-**Constants:** `AMPLITUDE_MAX_V`, `OFFSET_RANGE_V`, `WAVEFORMS`
-
 ### `register(api)`
+
 
 ## `labtools_addons.jds6600.driver`
 
 Koolertron GH-CJDS66 (JDS6600-family) two-channel DDS function generator.
 
-```python
-from labtools_addons.jds6600 import driver
-```
+### class `JDS6600(port=None, ser=None, timeout=1.0)`
 
-**Constants:** `AMPLITUDE_MAX_V`, `FREQ_UNITS`, `OFFSET_RANGE_V`, `REG`, `WAVEFORMS`
-
-### class `JDS6600(port: Optional[str] = None, ser=None, timeout: float = 1.0)`
-
+- `amplitude_v(self, ch)`
+- `close(self)`
+- `duty_pct(self, ch)`
+- `frequency_hz(self, ch)`
+- `identify(self)`
+- `measure(self)` — Read the built-in counter (only meaningful in MEASURE mode on the front panel).
+- `offset_v(self, ch)`
 - `options(self)`
-- `close(self) -> None`
-- `read_reg(self, reg: int) -> str`
-- `write_reg(self, reg: int, value: str) -> None`
-- `identify(self) -> Identity`
-- `outputs(self) -> Tuple[bool, bool]`
-- `set_outputs(self, ch1: bool, ch2: bool) -> None`
-- `set_output(self, ch: int, on: bool) -> None`
-- `waveform(self, ch: int) -> str`
-- `set_waveform(self, ch: int, name) -> None`
-- `frequency_hz(self, ch: int) -> float`
-- `set_frequency_hz(self, ch: int, hz: float) -> None`
-- `amplitude_v(self, ch: int) -> float`
-- `set_amplitude_v(self, ch: int, vpp: float) -> None`
-- `offset_v(self, ch: int) -> float`
-- `set_offset_v(self, ch: int, v: float) -> None`
-- `duty_pct(self, ch: int) -> float`
-- `set_duty_pct(self, ch: int, pct: float) -> None`
-- `phase_deg(self) -> float`
-- `set_phase_deg(self, deg: float) -> None` — CH2 phase relative to CH1, 0–360°.
-- `measure(self) -> Dict[str, Optional[float]]` — Read the built-in counter (only meaningful in MEASURE mode on the front panel).
-- `snapshot(self) -> Dict[str, Any]`
-- `poll(self) -> Dict[str, Any]`
+- `outputs(self)`
+- `phase_deg(self)`
+- `poll(self)`
+- `read_reg(self, reg)`
+- `set_amplitude_v(self, ch, vpp)`
+- `set_duty_pct(self, ch, pct)`
+- `set_frequency_hz(self, ch, hz)`
+- `set_offset_v(self, ch, v)`
+- `set_output(self, ch, on)`
+- `set_outputs(self, ch1, ch2)`
+- `set_phase_deg(self, deg)` — CH2 phase relative to CH1, 0–360°.
+- `set_waveform(self, ch, name)`
+- `snapshot(self)`
+- `waveform(self, ch)`
+- `write_reg(self, reg, value)`
+
 
 ## `labtools_addons.jds6600.sim`
 
 Simulator for this add-on: models answer the same commands as the real instrument.
 
-```python
-from labtools_addons.jds6600 import sim
-```
-
 ### class `JDS6600Model()`
 
 Koolertron GH-CJDS66 register protocol (':r21=0.' / ':w21=0.').
 
-- `on(self, ch)`
-- `freq(self, ch)`
 - `amp(self, ch)`
+- `freq(self, ch)`
 - `off(self, ch)`
-- `wave(self, ch)`
+- `on(self, ch)`
 - `signal(self, ch, t)`
+- `wave(self, ch)`
 
-### `install(world) -> None`
+### `install(world)`
+
 
 ## `labtools_addons.jds6600.window`
 
 Koolertron GH-CJDS66 (JDS6600) two-channel function generator — separate window.
 
-```python
-from labtools_addons.jds6600 import window
-```
-
-**Constants:** `AMPLITUDE_MAX_V`, `OFFSET_RANGE_V`, `WAVEFORMS`
-
 ### class `FGenWindow(hub, settings, main=None)`
 
-- `on_devices_changed(self)`
-- `read(self)`
-- `on_poll(self, s)`
-- `toggle(self, ch)`
 - `apply(self, ch)`
 - `apply_dc(self, ch)`
+- `on_devices_changed(self)`
+- `on_poll(self, s)`
+- `read(self)`
 - `read_counter(self)`
+- `toggle(self, ch)`
+
 
 ## `labtools_addons.pm100usb`
 
 Thorlabs PM100USB optical power meter (USB, VISA).
 
-```python
-from labtools_addons import pm100usb
-```
-
 ### `register(api)`
+
 
 ## `labtools_addons.pm100usb.driver`
 
 Thorlabs PM100USB optical power meter (USB-TMC, SCPI).
 
-```python
-from labtools_addons.pm100usb import driver
-```
+### class `PM100USB(resource=None, inst=None, timeout_ms=3000)`
 
-**Constants:** `OPTIONS`
-
-### class `PM100USB(resource: Optional[str] = None, inst=None, timeout_ms: int = 3000)`
-
-- `close(self) -> None`
+- `close(self)`
+- `get_autorange(self)`
+- `get_averages(self)`
+- `get_range_w(self)`
+- `get_wavelength_nm(self)`
+- `identify(self)`
+- `poll(self)` — Each value read on its own: a query one head doesn't support must not hide the power reading.
 - `q(self, c, timeout_ms=None)`
+- `ranges(self, sensor=None)` — The head's power ranges, largest first: decades from its maximum range down to its minimum.
+- `read_power_w(self)`
+- `sensor(self)` — SYST:SENS:IDN? → name, serial, calibration date, type, subtype, flags; plus the head's wavelength and power-range limits (queried with MIN / MAX, standard SCPI).
+- `set_autorange(self, on)`
+- `set_averages(self, n)`
+- `set_range_w(self, upper_w)`
+- `set_wavelength_nm(self, nm)`
+- `snapshot(self)`
 - `w(self, c)` — Write, then read the error queue: the meter ignores a refused setting silently otherwise (e.g. a wavelength outside the head's range).
-- `identify(self) -> Identity`
-- `read_power_w(self) -> Optional[float]`
-- `get_wavelength_nm(self) -> Optional[float]`
-- `set_wavelength_nm(self, nm: float)`
-- `get_autorange(self) -> Optional[bool]`
-- `set_autorange(self, on: bool)`
-- `get_range_w(self) -> Optional[float]`
-- `get_averages(self) -> Optional[int]`
-- `set_averages(self, n: int)`
-- `zero(self, wait_s: float = 10.0) -> bool` — Dark zero: cover the sensor first. Returns True when the console reports it finished.
-- `sensor(self) -> Dict[str, Any]` — SYST:SENS:IDN? → name, serial, calibration date, type, subtype, flags; plus the head's wavelength and power-range limits (queried with MIN / MAX, standard SCPI).
-- `ranges(self, sensor: Optional[Dict[str, Any]] = None)` — The head's power ranges, largest first: decades from its maximum range down to its minimum.
-- `set_range_w(self, upper_w: float)`
-- `poll(self) -> Dict[str, Any]` — Each value read on its own: a query one head doesn't support must not hide the power reading.
-- `snapshot(self) -> Dict[str, Any]`
+- `zero(self, wait_s=10.0)` — Dark zero: cover the sensor first. Returns True when the console reports it finished.
+
 
 ## `labtools_addons.pm100usb.sim`
 
 Simulated PM100USB: reads 80 % of a simulated laser's power when its output is on, else ~10 nW dark.
 
-```python
-from labtools_addons.pm100usb import sim
-```
-
 ### class `PM100Model(world)`
 
 - `handle(self, c)`
 
-### `install(world) -> None`
+### `install(world)`
+
 
 ## `labtools_addons.pm100usb.window`
 
 Thorlabs PM100USB window: live power (W and dBm), wavelength, range, zero, trend and CSV recording.
 
-```python
-from labtools_addons.pm100usb import window
-```
-
 ### class `PowerMeterWindow(hub, settings, main=None)`
 
+- `clear(self)`
 - `on_poll(self, d)`
 - `set_range(self)`
 - `set_wl(self)`
-- `zero(self)`
-- `clear(self)`
 - `toggle_rec(self)`
+- `zero(self)`
+
 
 ## `labtools_addons.rigol_mho5104`
 
 Rigol MHO5104 oscilloscope (USB, VISA).
 
-```python
-from labtools_addons import rigol_mho5104
-```
-
 ### `register(api)`
+
 
 ## `labtools_addons.rigol_mho5104.driver`
 
 Rigol MHO5104 oscilloscope (USB-TMC, SCPI).
 
-```python
-from labtools_addons.rigol_mho5104 import driver
-```
+### class `RigolMHO5104(resource=None, inst=None, timeout_ms=5000)`
 
-**Constants:** `AVERAGES`, `MAX_SAMPLE_RATE`, `MEAS_INVALID`, `MEAS_ITEMS`, `MEMORY_DEPTHS`, `SCREEN_DIVISIONS`, `SECONDS_PER_DIV`, `VISA_CHUNK`, `VOLTS_PER_DIV`
-
-### class `RigolMHO5104(resource: Optional[str] = None, inst=None, timeout_ms: int = 5000)`
-
-- `close(self) -> None`
-- `recover(self) -> None`
-- `w(self, cmd: str, quiet: bool = False) -> Optional[str]`
-- `q(self, cmd: str, timeout_ms: Optional[int] = None) -> Optional[str]`
-- `option_write(self, cmd: str) -> None`
-- `qf(self, cmd: str, timeout_ms: Optional[int] = None) -> Optional[float]`
-- `option_query(self, cmd: str) -> Optional[str]`
-- `options(self) -> List[Opt]` — Verified options first; then the guide's settings that cover other commands and weren't rejected.
-- `check_support(self, progress=None, stop=None) -> set` — Send every guide setting's query (queries only: nothing is changed). The MHO answers a command it doesn't know with an empty line and an error-queue entry; those settings are returned as unsupported. The error queue is cleared as it goes so the scope doesn't keep showing "remote ctrl error".
-- `check_errors(self) -> List[str]`
-- `identify(self) -> Identity`
+- `arm_and_wait(self, timeout_s=20)` — :SINGle, then require the status to LEAVE stop before waiting for it.
+- `autorange_displayed(self, fill_divisions=6.0)` — Auto V/div on every displayed channel; returns {channel: V/div}.
+- `autorange_vertical(self, channel=1, fill_divisions=6.0, passes=4, coarse=True)` — Adjust V/div so Vpp fills ~6 of 8 divisions (from the monitor notebook).
+- `autoscale(self)` — MHO5000: :AUToset (:AUToscale is not defined on this series).
+- `capture(self, channel=1, max_points=None)` — Generic "scope" capability: CH<n> -> (t_s, v_V); leaves the scope running. At most ``max_points`` (1 M by default) so a deep memory setting can't stall the link.
+- `capture_channels(self, channels, points=None, fmt='WORD')` — Capture several channels from ONE stopped acquisition (shared time axis).
+- `capture_waveform(self, channel=1, points=None, fmt='WORD', chunk_points=1000000, resume=False)` — Read CH<n> from deep memory. Returns (t_s, v_V, preamble).
+- `channel_display(self, n, on)`
+- `check_errors(self)`
+- `check_support(self, progress=None, stop=None)` — Send every guide setting's query (queries only: nothing is changed). The MHO answers a command it doesn't know with an empty line and an error-queue entry; those settings are returned as unsupported. The error queue is cleared as it goes so the scope doesn't keep showing "remote ctrl error".
+- `clear_display(self)`
+- `close(self)`
+- `cursor_item(self)`
+- `cursor_mode(self, mode='MAN')`
+- `ext_ref(self)`
+- `force_trigger(self)`
+- `get_acquire(self)`
+- `get_all_channels(self)`
+- `get_awg(self)`
+- `get_channel(self, n)`
+- `get_math(self, math_n)`
+- `get_timebase(self)`
+- `get_trigger(self)`
+- `identify(self)`
+- `math_display(self, math_n, on)`
+- `measure(self, item, channel=1)`
+- `measure_all(self, channel=1, items=None)`
+- `option_query(self, cmd)`
+- `option_write(self, cmd)`
+- `options(self)` — Verified options first; then the guide's settings that cover other commands and weren't rejected.
+- `plan_nyquist(freq_hz, mdepth=100000)` — Same arithmetic as scope_setup_for_nyquist() in the notebook.
+- `poll(self)` — Kept to one query: anything more is read when a window asks for it.
+- `q(self, cmd, timeout_ms=None)`
+- `qf(self, cmd, timeout_ms=None)`
+- `read_preamble(self)`
+- `recover(self)`
 - `reset(self)`
 - `run(self)`
-- `stop(self)`
-- `single(self)`
-- `autoscale(self)` — MHO5000: :AUToset (:AUToscale is not defined on this series).
-- `clear_display(self)`
-- `force_trigger(self)`
-- `trigger_status(self) -> Optional[str]`
-- `status(self) -> Dict[str, Any]`
-- `wait_trigger(self, timeout_s: float = 10) -> Optional[str]`
-- `arm_and_wait(self, timeout_s: float = 20) -> bool` — :SINGle, then require the status to LEAVE stop before waiting for it.
-- `set_timebase(self, scale_s: float, offset_s: float = 0.0, mode: str = MAIN) -> None`
-- `set_timebase_scale(self, scale_s)`
-- `set_timebase_offset(self, off_s)`
-- `get_timebase(self) -> Dict[str, Any]`
-- `channel_display(self, n: int, on: bool) -> None`
-- `set_channel(self, n: int, scale_v: Optional[float] = None, offset_v: Optional[float] = None, coupling: Optional[str] = None, bwlimit: Optional[str] = None, probe: Optional[float] = None, impedance: Optional[str] = None, unit: Optional[str] = None, invert: Optional[bool] = None, display: Optional[bool] = None) -> None`
-- `get_channel(self, n: int) -> Dict[str, Any]`
-- `get_all_channels(self) -> Dict[int, Dict[str, Any]]`
-- `set_acquire(self, acq_type: str = NORM, averages: int = 4, mdepth: Optional[int] = None) -> None`
+- `save_waveform(self, path, channels=(1,), points=None, fmt='WORD')`
+- `screen_capture(self, channels)` — What the screen shows right now (:WAVeform:MODE NORMal, BYTE): small, quick, and the scope keeps running. Returns {channel: (t_s, v_V)}.
+- `screenshot(self, path)`
+- `screenshot_bytes(self)` — Returns PNG bytes (BMP if Pillow is missing).
+- `set_acquire(self, acq_type='NORM', averages=4, mdepth=None)`
 - `set_acquire_type(self, t)`
+- `set_awg_frequency(self, hz)`
+- `set_awg_function(self, func='SIN')`
+- `set_channel(self, n, scale_v=None, offset_v=None, coupling=None, bwlimit=None, probe=None, impedance=None, unit=None, invert=None, display=None)`
+- `set_ext_ref(self, on)` — Rear 10 MHz REF IN on/off (Utility → EXT 10M IN).
+- `set_math(self, math_n=1, operator='ADD', source1='CHAN1', source2='CHAN2', scale=1.0, offset=0.0, display=True, fft_center_hz=None, fft_window='HANN', fft_unit='DB')`
+- `set_math_fft_center(self, math_n, center_hz)`
+- `set_math_fft_span(self, span_hz, mdepth=None)` — FFT span = MDEPth / (timebase × 20); sets the timebase to get it.
 - `set_memory_depth(self, n)`
-- `get_acquire(self) -> Dict[str, Any]`
-- `set_trigger_edge(self, source=CHAN1, slope=POS, level_v=0.0, sweep=AUTO, coupling=DC, holdoff_s=8e-09) -> None`
-- `set_trigger_pulse(self, source=CHAN1, when=GRE, width_s=1e-06, level_v=0.0, sweep=AUTO)`
-- `get_trigger(self) -> Dict[str, Any]`
-- `measure(self, item: str, channel: int = 1) -> float`
-- `measure_all(self, channel: int = 1, items: Optional[Iterable[str]] = None) -> Dict[str, float]`
-- `read_preamble(self) -> Dict[str, Any]`
-- `screen_capture(self, channels: Iterable[int]) -> Dict[int, Tuple[np.ndarray, np.ndarray]]` — What the screen shows right now (:WAVeform:MODE NORMal, BYTE): small, quick, and the scope keeps running. Returns {channel: (t_s, v_V)}.
-- `capture(self, channel: int = 1, max_points: Optional[int] = None)` — Generic "scope" capability: CH<n> -> (t_s, v_V); leaves the scope running. At most ``max_points`` (1 M by default) so a deep memory setting can't stall the link.
-- `capture_waveform(self, channel: int = 1, points: Optional[int] = None, fmt: str = WORD, chunk_points: int = 1000000, resume: bool = False) -> Tuple[np.ndarray, np.ndarray, Dict[str, Any]]` — Read CH<n> from deep memory. Returns (t_s, v_V, preamble).
-- `capture_channels(self, channels: Iterable[int], points: Optional[int] = None, fmt: str = WORD) -> Dict[str, np.ndarray]` — Capture several channels from ONE stopped acquisition (shared time axis).
-- `save_waveform(self, path: str, channels: Iterable[int] = (1,), points: Optional[int] = None, fmt: str = WORD) -> str`
-- `screenshot_bytes(self) -> bytes` — Returns PNG bytes (BMP if Pillow is missing).
-- `screenshot(self, path: str) -> str`
-- `set_math(self, math_n=1, operator=ADD, source1=CHAN1, source2=CHAN2, scale=1.0, offset=0.0, display=True, fft_center_hz=None, fft_window=HANN, fft_unit=DB)`
-- `set_math_fft_center(self, math_n: int, center_hz: float)`
-- `set_math_fft_span(self, span_hz: float, mdepth: Optional[int] = None) -> Dict[str, float]` — FFT span = MDEPth / (timebase × 20); sets the timebase to get it.
-- `math_display(self, math_n: int, on: bool)`
-- `get_math(self, math_n: int) -> Dict[str, Any]`
-- `cursor_mode(self, mode: str = MAN)`
-- `cursor_item(self)`
-- `set_awg_function(self, func: str = SIN)`
-- `set_awg_frequency(self, hz: float)`
-- `get_awg(self) -> Dict[str, Any]`
-- static `plan_nyquist(freq_hz: float, mdepth: int = 100000) -> Dict[str, Any]` — Same arithmetic as scope_setup_for_nyquist() in the notebook.
-- `setup_for_nyquist(self, freq_hz: float, channel: int = 1, mdepth: int = 100000, coupling: str = DC, probe: float = 1, trigger_level_v: float = 0.0, trigger_slope: str = POS) -> Dict[str, Any]`
-- `set_ext_ref(self, on: bool) -> None` — Rear 10 MHz REF IN on/off (Utility → EXT 10M IN).
-- `set_ref_clock(self, mode: str) -> None` — CINP (use the external 10 MHz), COUT (output the internal one) or OFF.
-- `ext_ref(self) -> Optional[bool]`
-- `autorange_vertical(self, channel: int = 1, fill_divisions: float = 6.0, passes: int = 4, coarse: bool = True) -> Optional[float]` — Adjust V/div so Vpp fills ~6 of 8 divisions (from the monitor notebook).
-- `autorange_displayed(self, fill_divisions: float = 6.0) -> Dict[int, Optional[float]]` — Auto V/div on every displayed channel; returns {channel: V/div}.
-- `poll(self) -> Dict[str, Any]` — Kept to one query: anything more is read when a window asks for it.
-- `snapshot(self) -> Dict[str, Any]`
+- `set_ref_clock(self, mode)` — CINP (use the external 10 MHz), COUT (output the internal one) or OFF.
+- `set_timebase(self, scale_s, offset_s=0.0, mode='MAIN')`
+- `set_timebase_offset(self, off_s)`
+- `set_timebase_scale(self, scale_s)`
+- `set_trigger_edge(self, source='CHAN1', slope='POS', level_v=0.0, sweep='AUTO', coupling='DC', holdoff_s=8e-09)`
+- `set_trigger_pulse(self, source='CHAN1', when='GRE', width_s=1e-06, level_v=0.0, sweep='AUTO')`
+- `setup_for_nyquist(self, freq_hz, channel=1, mdepth=100000, coupling='DC', probe=1, trigger_level_v=0.0, trigger_slope='POS')`
+- `single(self)`
+- `snapshot(self)`
+- `status(self)`
+- `stop(self)`
+- `trigger_status(self)`
+- `w(self, cmd, quiet=False)`
+- `wait_trigger(self, timeout_s=10)`
 
 ### `build_options()`
 
@@ -1670,45 +1399,34 @@ from labtools_addons.rigol_mho5104 import driver
 
 Options generated from the MHO/DHO5000 Programming Guide (guide_options.json, built by tools/gen.py). Each tooltip gives the guide page. Ranges with formulas (e.g. "8 × scale") are left open; the scope clamps them and the panel reads the value back after every write.
 
+
 ## `labtools_addons.rigol_mho5104.freqmon`
 
 Long-term frequency monitor on the Rigol (from the 'long term test 2' notebook cell).
 
-```python
-from labtools_addons.rigol_mho5104 import freqmon
-```
+### class `FrequencyMonitor(scope, cfg, aux_reader=None, on_capture=None, on_log=None)`
 
-**Constants:** `PRESETS`
-
-### class `FrequencyMonitor(scope, cfg: MonitorConfig, aux_reader: Optional[Callable[[], dict]] = None, on_capture: Optional[Callable[[dict], None]] = None, on_log: Optional[Callable[[str], None]] = None)`
-
-- `stop(self)`
-- `start_thread(self)`
 - `run(self)`
+- `start_thread(self)`
+- `stop(self)`
 
-### class `MonitorConfig(channel: int = 1, expected_hz: float = 100000000.0, preset: str = standard, interval_s: float = 30.0, min_gap_s: float = 3.0, duration_s: float = 3600.0, impedance: str = FIFT, coupling: str = AC, fmt: str = WORD, out_dir: str = './data_scope', save_raw: bool = True) -> None`
+### class `MonitorConfig(channel=1, expected_hz=100000000.0, preset='standard', interval_s=30.0, min_gap_s=3.0, duration_s=3600.0, impedance='FIFT', coupling='AC', fmt='WORD', out_dir='./data_scope', save_raw=True)`
+
 
 
 ## `labtools_addons.rigol_mho5104.guide_tab`
 
 All settings — every setting in the MHO/DHO5000 Programming Guide, browsed by the scope's menus.
 
-```python
-from labtools_addons.rigol_mho5104 import guide_tab
-```
-
 ### class `GuideTab(win)`
 
 - `check(self)`
 - `on_devices_changed(self)`
 
+
 ## `labtools_addons.rigol_mho5104.rigol_tabs`
 
 Extra tabs for the Rigol window: Data collection and Probe (diagnostics to paste back).
-
-```python
-from labtools_addons.rigol_mho5104 import rigol_tabs
-```
 
 ### class `DataTab(win)`
 
@@ -1725,414 +1443,373 @@ Sends each query once, times it and reads the error queue after it. Copy the tex
 - `run(self)`
 - `run_writes(self)`
 
+
 ## `labtools_addons.rigol_mho5104.scope_owner`
 
 Who may use the Rigol right now: the Rigol window, or one OPL #2 / Laser lock feature — never both.
 
-```python
-from labtools_addons.rigol_mho5104 import scope_owner
-```
-
-**Constants:** `BLOCKED_TEXT`
-
-### `acquire(name: str, wait_s: float = 0.0) -> bool`
+### `acquire(name, wait_s=0.0)`
 
 Take the scope for a feature. False while the Rigol window is open (or another feature holds it longer than ``wait_s``). The same name may acquire again (counted).
 
-### `blocked_reason(name: str = '') -> str`
+### `blocked_reason(name='')`
 
 '' when ``name`` could take the scope now, otherwise why not.
 
-### `owner() -> Optional[str]`
+### `owner()`
 
-### `release(name: str) -> None`
+### `release(name)`
 
-### `reset() -> None`
+### `reset()`
 
 Tests only.
 
-### `set_window_open(on: bool) -> None`
+### `set_window_open(on)`
 
-### `subscribe(cb: Callable[[], None]) -> None`
+### `subscribe(cb)`
 
-### `unsubscribe(cb: Callable[[], None]) -> None`
+### `unsubscribe(cb)`
 
-### `window_has_scope() -> bool`
+### `window_has_scope()`
 
 The Rigol window is open and no feature is still holding the scope.
 
-### `window_open() -> bool`
+### `window_open()`
+
 
 ## `labtools_addons.rigol_mho5104.sim`
 
 Simulated Rigol MHO5104: CH1 a 25 MHz test tone, CH2 a beat if a laser add-on provides one.
 
-```python
-from labtools_addons.rigol_mho5104 import sim
-```
-
 ### class `RigolModel(world)`
 
-- `srate(self)`
-- `handle(self, c)` — The model's own handling first; the guide's defaults only for queries it doesn't know.
 - `binary(self, cmd)`
+- `handle(self, c)` — The model's own handling first; the guide's defaults only for queries it doesn't know.
+- `srate(self)`
 
-### `install(world) -> None`
+### `install(world)`
+
 
 ## `labtools_addons.rigol_mho5104.window`
 
 Rigol MHO5104 — separate window with every notebook function.
 
-```python
-from labtools_addons.rigol_mho5104 import window
-```
-
-**Constants:** `AVERAGES`, `FFT_UNITS`, `FFT_WINDOWS`, `MEAS_ITEMS`, `MEMORY_DEPTHS`, `PRESETS`, `SECONDS_PER_DIV`, `VOLTS_PER_DIV`
-
 ### class `ScopeWindow(hub, settings, main=None)`
 
-- `showEvent(self, e)`
-- `closeEvent(self, e)`
-- `on_devices_changed(self)`
-- `read_all(self)`
-- `push(self, key, value)`
-- `pull(self)` — Read the settings shown on this window from the scope (only while the window is visible).
-- `on_poll(self, d)`
-- `set_ref(self, on)`
-- `auto_vdiv(self)`
-- `apply_tb(self)`
-- `apply_channels(self)`
-- `apply_trig(self)`
 - `apply_acq(self)`
-- `nyquist(self, ch)`
-- `capture(self)`
-- `save_csv(self)`
-- `screenshot(self)`
-- `reset(self)`
+- `apply_awg(self)`
+- `apply_channels(self)`
 - `apply_math(self)`
 - `apply_span(self)`
+- `apply_tb(self)`
+- `apply_trig(self)`
+- `auto_vdiv(self)`
+- `capture(self)`
+- `closeEvent(self, e)`
 - `measure_all(self)`
 - `measure_csv(self)`
-- `apply_awg(self)`
+- `nyquist(self, ch)`
+- `on_devices_changed(self)`
+- `on_poll(self, d)`
+- `pull(self)` — Read the settings shown on this window from the scope (only while the window is visible).
+- `push(self, key, value)`
+- `read_all(self)`
+- `reset(self)`
+- `save_csv(self)`
+- `screenshot(self)`
+- `set_ref(self, on)`
+- `showEvent(self, e)`
 - `start_ltm(self)`
+
 
 ## `labtools_addons.splicer`
 
 Signal Fire fiber splicer over Bluetooth LE: local only, allowlisted commands (see protocol.py).
 
-```python
-from labtools_addons import splicer
-```
-
 ### `register(api)`
+
 
 ## `labtools_addons.splicer.driver`
 
 Signal Fire splicer driver: local Bluetooth LE only (no network code anywhere in this add-on).
 
-```python
-from labtools_addons.splicer import driver
-```
-
-### class `BleakTransport(address: str, timeout: float = 15.0)`
+### class `BleakTransport(address, timeout=15.0)`
 
 BLE serial bridge (FFE0 / FFE1) through bleak, on its own asyncio loop thread.
 
-- `send(self, frame: bytes) -> None`
-- `close(self) -> None`
+- `close(self)`
+- `send(self, frame)`
 
-### class `Splicer(address: str, transport=None)`
+### class `Splicer(address, transport=None)`
 
-- `request(self, cmd: int, data: bytes = bU, reply: Optional[int] = None, timeout: float = 3.0) -> bytes`
-- `close(self) -> None`
-- `identify(self) -> Identity`
-- `poll(self) -> Dict[str, Any]`
-- `handshake(self) -> bytes` — 0x35 as the app sends it before reading; the reply is shown raw (its meaning wasn't traced).
-- `summary(self) -> Dict[str, int]`
-- `latest_record(self) -> int`
-- `record(self, number: int, with_image: bool = True, timeout: float = 8.0) -> Optional[Dict[str, Any]]` — Read one record by number. Image chunks (0x22) that follow are collected as a raw blob: the app decodes them with native code (libJNI_CRC ImageDecompress2), which this add-on doesn't have.
-- `records(self, first: int, last: int, with_images=False, progress=None, stop=None) -> List[Dict[str, Any]]`
-- `program(self, page: int = 8) -> Dict[str, Any]` — page 0-7 = that program, 8 = the current one.
-- `write_program(self, page: int, changes: Dict[str, Any]) -> Dict[str, Any]`
-- `heater(self) -> Dict[str, Any]`
-- `write_heater(self, **kw) -> Dict[str, Any]`
-- `language(self) -> Dict[str, Any]`
-- `set_language(self, code: int) -> Dict[str, Any]`
+- `close(self)`
+- `handshake(self)` — 0x35, as the app sends it before reading anything (ReadRecordAct). The reply is the machine number.
+- `heater(self)`
+- `identify(self)`
+- `language(self)`
+- `latest_record(self)`
+- `options(self)`
+- `poll(self)`
+- `program(self, page=8)` — page 0-7 = that program, 8 = the current one.
+- `read_options(self, opts=None)`
+- `record(self, number, with_image=True, timeout=8.0)` — Read one record by number. Image chunks (0x22) that follow are collected as a raw blob: the app decodes them with native code (libJNI_CRC ImageDecompress2), which this add-on doesn't have.
+- `records(self, first, last, with_images=False, progress=None, stop=None)`
+- `records_last(self, count, with_images=False, progress=None, stop=None)` — The newest ``count`` records, walking back from the latest record number through the ring of RING slots (as the app does). Returns {"records", "empty", "unrecognised", "errors", "latest"}.
+- `request(self, cmd, data=b'U', reply=None, timeout=3.0)`
+- `set_language(self, code)`
+- `summary(self)`
+- `write_heater(self, **kw)`
+- `write_program(self, page, changes)`
 
 ### class `SplicerError(…)`
 
-### `scan(timeout: float = 6.0) -> List[Dict[str, Any]]`
 
-BLE scan for the splicer's serial-bridge service. Run it off the GUI thread.
+### `likely_splicer(name, service_uuids)`
+
+The vendor app finds the splicer by MAC or name, not by an advertised service (the BLE serial bridge often doesn't advertise FFE0), so both count.
+
+### `scan(timeout=8.0)`
+
+Every BLE device in range (named ones), likely splicers first. Run it off the GUI thread.
+
 
 ## `labtools_addons.splicer.protocol`
 
 Signal Fire / Zhuoshi fiber splicer: BLE frame protocol.
 
-```python
-from labtools_addons.splicer import protocol
-```
-
-**Constants:** `ALLOWED`, `BLE_CHUNK`, `BLOCKED`, `CHAR_UUID`, `SERVICE_UUID`
-
 ### class `FrameReader()`
 
 Reassembles notifications into (cmd, data). Bad CRC or trailer → dropped and counted.
 
-- `feed(self, chunk: bytes) -> List[Tuple[int, bytes]]`
+- `feed(self, chunk)`
 
 ### class `NotAllowed(…)`
 
-### `build(cmd: int, data: bytes = bU) -> bytes`
 
-### `crc16(data: bytes) -> int`
+### `build(cmd, data=b'U')`
+
+### `crc16(data)`
 
 CRC-16/MODBUS.
 
-### `heater_payload(raw: bytes, selected=None, times=None, switch_on=None) -> bytes`
+### `heater_payload(raw, selected=None, times=None, switch_on=None)`
 
-### `language_payload(raw: bytes, code: int) -> bytes`
+### `language_payload(raw, code)`
 
-### `parse_heater(p: bytes) -> Optional[Dict[str, Any]]`
+### `parse_handshake(p)`
 
-### `parse_image_chunk(p: bytes) -> Optional[Tuple[int, int, bytes]]`
+0x35 reply: the machine number as ASCII, e.g. "AI-9:W33R25074611" (model:serial; bench-verified).
+
+### `parse_heater(p)`
+
+### `parse_image_chunk(p)`
 
 0x22: payload[1] = chunk count, payload[2] = this chunk (1-based), data from payload[3].
 
-### `parse_language(p: bytes) -> Optional[Dict[str, Any]]`
+### `parse_language(p)`
 
-### `parse_latest(p: bytes) -> int`
+### `parse_latest(p)`
 
-### `parse_program(p: bytes) -> Optional[Dict[str, Any]]`
+### `parse_program(p)`
 
-### `parse_record(p: bytes) -> Optional[Dict[str, Any]]`
+### `parse_record(p)`
 
-0x23 reply. A 1-byte reply (0x55) means no record. The last two bytes are 'image follows' and the record's id (BackgroundReadWeldData.receivedMsg 0x23).
+0x23 reply: 71 bytes (bench-verified on an AI-9). A 1-byte reply (0x55) means an empty slot. The last two bytes are 'image follows' and the record id (ReadRecordAct 0x23); bytes 68-69 are the image length. Loss: raw ÷ 100 dB; raw 99 (0.99 dB) is the app's marker for a failed splice (RecordListAct shows "failed").
 
-### `parse_summary(p: bytes) -> Dict[str, int]`
+### `parse_summary(p)`
 
-### `program_payload(raw: bytes, changes: Dict[str, Any]) -> bytes`
+### `program_payload(raw, changes)`
 
 16-byte write = the read block with ``changes`` applied (range-checked like the app).
+
+### `split_machine_no(m)`
+
+"AI-9:W33R25074611" → ("AI-9", "W33R25074611").
+
 
 ## `labtools_addons.splicer.sim`
 
 Byte-level splicer simulator: parses real frames and answers with real frames.
 
-```python
-from labtools_addons.splicer import sim
-```
-
-**Constants:** `SIM_ADDRESS`
-
-### class `SimTransport(model: SplicerModel)`
+### class `SimTransport(model)`
 
 Splits replies into 20-byte notifications, delivered from another thread like BLE does.
 
-- `send(self, frame: bytes) -> None`
-- `close(self) -> None`
+- `close(self)`
+- `send(self, frame)`
 
 ### class `SplicerModel()`
 
-- `handle(self, cmd: int, data: bytes) -> List[bytes]`
+- `handle(self, cmd, data)`
 
-### `install(world) -> None`
+### `install(world)`
+
 
 ## `labtools_addons.splicer.window`
 
 Signal Fire splicer window. Every splicer call runs on the worker thread; results come back by signal.
 
-```python
-from labtools_addons.splicer import window
-```
-
 ### class `SplicerWindow(hub, settings, main=None)`
 
-- `run(self, what, fn)` — fn(device) on the worker thread; the result is delivered to _done on the GUI thread.
-- `read_summary(self)`
 - `download(self)`
-- `save(self)`
 - `read_program(self)`
-- `write_program(self)`
-- `write_heater(self)`
+- `read_summary(self)`
+- `run(self, what, fn)` — fn(device) on the worker thread; the result is delivered to _done on the GUI thread.
+- `save(self)`
 - `set_language(self)`
+- `show_raw(self)`
+- `write_heater(self)`
+- `write_program(self)`
+
 
 ## `labtools_addons.superk`
 
 NKT SuperK COMPACT supercontinuum source (Interbus over CP210x).
 
-```python
-from labtools_addons import superk
-```
-
-**Constants:** `FREQ_MAX_HZ`
-
 ### `register(api)`
+
 
 ## `labtools_addons.superk.driver`
 
 NKT Photonics SuperK COMPACT — pure-Python Interbus (no NKT DLL).
 
-```python
-from labtools_addons.superk import driver
-```
-
-**Constants:** `DEFAULT_DEST`, `DEFAULT_SOURCE`, `FREQ_MAX_HZ`, `INTERLOCK_STATUS`, `MODE_NAMES`, `REG_BURST`, `REG_EMISSION`, `REG_FREQUENCY`, `REG_INTERLOCK`, `REG_MODE`, `REG_MODULE_TYPE`, `REG_POWER`, `REG_SERIAL`, `REG_STATUS`
-
 ### class `Interbus(port=None, dest=15, source=161, baud=115200, timeout=1.0, ser=None)`
 
 - `close(self)`
-- `exchange(self, body: bytes) -> Tuple[int, bytes]`
-- `read(self, reg: int) -> bytes`
-- `write(self, reg: int, payload: bytes) -> None`
+- `exchange(self, body)`
+- `read(self, reg)`
+- `write(self, reg, payload)`
 
 ### class `InterbusError(…)`
 
+
 ### class `InterbusTimeout(…)`
 
-### class `SuperKCompact(port: Optional[str] = None, dest: int = 15, source: int = 161, timeout: float = 1.0, ser=None, emission_on_byte: int = 3, freq_dtype: str = u32, freq_scale: float = 1.0, force_off_on_connect: bool = False)`
 
+### class `SuperKCompact(port=None, dest=15, source=161, timeout=1.0, ser=None, emission_on_byte=3, freq_dtype='u32', freq_scale=1.0, force_off_on_connect=False)`
+
+- `close(self)`
+- `confirm_register_format(self, freq_dtype='u32', freq_scale=1.0, flux_supported=True)` — Call after checking 0x33/0x27 against the SDK register file (device S024).
+- `dump_registers(self, start=48, end=58)`
+- `get_burst(self)`
+- `get_emission(self)`
+- `get_flux(self)`
+- `get_frequency_hz(self)`
+- `get_mode(self)`
+- `identify(self)`
+- `interlock_status(self)`
 - `options(self)`
-- `close(self) -> None`
-- `safe_state(self) -> None`
-- `read_register(self, reg: int, dtype: str = u8)`
-- `write_register(self, reg: int, value, dtype: str = u8) -> None`
-- `identify(self) -> Identity`
-- `get_emission(self) -> bool`
-- `set_emission(self, on: bool, confirm: bool = False) -> bool`
-- `interlock_status(self) -> Tuple[bool, str]`
-- `reset_interlock(self) -> Tuple[bool, str]`
-- `get_mode(self) -> Tuple[int, str]`
-- `set_mode(self, mode) -> Tuple[int, str]`
-- `confirm_register_format(self, freq_dtype: str = u32, freq_scale: float = 1.0, flux_supported: bool = True) -> None` — Call after checking 0x33/0x27 against the SDK register file (device S024).
-- `get_frequency_hz(self) -> float`
-- `set_frequency_hz(self, hz: float) -> float`
-- `get_burst(self) -> int`
-- `set_burst(self, n: int) -> int`
-- `get_flux(self) -> float`
-- `set_flux(self, percent: float) -> float`
-- `status_bits(self) -> bytes`
-- `dump_registers(self, start: int = 48, end: int = 58)`
-- `status(self) -> Dict[str, Any]`
-- `poll(self) -> Dict[str, Any]`
-- `snapshot(self) -> Dict[str, Any]`
+- `poll(self)`
+- `read_register(self, reg, dtype='u8')`
+- `reset_interlock(self)`
+- `safe_state(self)` — Put the instrument in a state that is safe to walk away from.
+- `set_burst(self, n)`
+- `set_emission(self, on, confirm=False)`
+- `set_flux(self, percent)`
+- `set_frequency_hz(self, hz)`
+- `set_mode(self, mode)`
+- `snapshot(self)`
+- `status(self)`
+- `status_bits(self)`
+- `write_register(self, reg, value, dtype='u8')`
 
-### `build_telegram(dest: int, source: int, body: bytes) -> bytes`
+### `build_telegram(dest, source, body)`
 
-### `crc16_ccitt(data: bytes, crc: int = 0) -> int`
+### `crc16_ccitt(data, crc=0)`
 
-### `scan_modules(port=None, ser=None, candidates=(1, 15, 16, 96, 97), timeout: float = 0.4)`
+### `scan_modules(port=None, ser=None, candidates=(1, 15, 16, 96, 97), timeout=0.4)`
 
 Read-only Interbus scan: which addresses answer a read of 0x30.
 
-### `stuff(data: bytearray) -> bytearray`
+### `stuff(data)`
 
-### `unstuff(data: bytearray) -> bytearray`
+### `unstuff(data)`
+
 
 ## `labtools_addons.superk.sim`
 
 Simulator for this add-on: models answer the same commands as the real instrument.
 
-```python
-from labtools_addons.superk import sim
-```
-
-### class `SuperKModel(serial: str = 'SK-12345')`
+### class `SuperKModel(serial='SK-12345')`
 
 
-### `install(world) -> None`
+### `install(world)`
+
 
 ## `labtools_addons.superk.window`
 
 NKT SuperK COMPACT — separate window. Sliders send on release, then read back.
 
-```python
-from labtools_addons.superk import window
-```
-
-**Constants:** `FREQ_MAX_HZ`
-
 ### class `SuperKWindow(hub, settings, main=None)`
 
+- `closeEvent(self, e)`
+- `confirm_format(self)`
+- `dump(self)`
+- `emission_off(self)`
+- `emission_on(self)`
 - `on_devices_changed(self)`
 - `on_poll(self, d)`
-- `emission_on(self)`
-- `emission_off(self)`
+- `send_burst(self)`
+- `send_flux(self)`
+- `send_flux_box(self)`
 - `send_rate(self)`
 - `send_rate_box(self)`
 - `send_rate_value(self, hz)`
-- `send_flux(self)`
-- `send_flux_box(self)`
-- `send_burst(self)`
-- `confirm_format(self)`
-- `dump(self)`
-- `closeEvent(self, e)`
+
 
 ## `labtools_addons.tunable_lasers`
 
 Tunable lasers: HP 8168D / 8168E and JDSU SWS17101 (GPIB). Each has its own role and window.
 
-```python
-from labtools_addons import tunable_lasers
-```
-
 ### `register(api)`
+
 
 ## `labtools_addons.tunable_lasers.hp8168`
 
 HP / Agilent 8168D and 8168E tunable laser sources (GPIB, SCPI-like).
 
-```python
-from labtools_addons.tunable_lasers import hp8168
-```
+### class `HP8168(resource=None, model=None, inst=None, timeout_ms=15000)`
 
-**Constants:** `GRID_CHOICES_NM`, `MAX_POWER_W`, `MODEL_SPECS`
-
-### class `HP8168(resource: Optional[str] = None, model: Optional[str] = None, inst=None, timeout_ms: int = 15000)`
-
-- `close(self) -> None`
-- `safe_state(self) -> None`
 - `check_errors(self)`
-- `identify(self) -> Identity`
-- `reset(self)`
 - `clear(self)`
-- `self_test(self)`
-- `status(self) -> Dict[str, Any]`
-- `snap(self, wl_nm: float) -> float`
-- `set_wavelength_nm(self, wl_nm: float) -> Optional[float]`
-- `set_wavelength(self, wl_nm: float) -> Optional[float]`
-- `get_wavelength_nm(self) -> Optional[float]`
-- `set_frequency_thz(self, thz: float)`
-- `step(self, n_steps: int = 1)`
-- `set_power_w(self, watts: float) -> Optional[float]`
-- `set_power_dbm(self, dbm: float)`
-- `set_power_uw(self, uw: float)`
-- `get_power_w(self) -> Optional[float]`
-- `output_on(self, confirm: bool = True) -> None` — Laser current on. (``confirm`` is accepted for older scripts and ignored.)
-- `output_off(self) -> None`
-- `save_setting(self, slot: int) -> None`
-- `recall_setting(self, slot: int) -> None`
-- `output_is_on(self) -> Optional[bool]`
-- `set_am_source(self, code: int)`
-- `get_am_source(self)`
-- `set_am_state(self, on: bool)`
-- `get_am_state(self) -> Optional[bool]`
-- `set_am_frequency(self, hz: float)`
+- `close(self)`
 - `get_am_frequency(self)`
-- `set_coherence_control(self, on: bool)`
-- `stepped_sweep(self, start_nm, stop_nm, step_nm, dwell_s=0.5, callback=None, stop_event=None, confirm: bool = True)` — Software step + dwell. Output on at start, always off at the end.
-- `poll(self) -> Dict[str, Any]`
-- `snapshot(self) -> Dict[str, Any]`
+- `get_am_source(self)`
+- `get_am_state(self)`
+- `get_power_w(self)`
+- `get_wavelength_nm(self)`
+- `identify(self)`
+- `output_is_on(self)`
+- `output_off(self)`
+- `output_on(self, confirm=True)` — Laser current on. (``confirm`` is accepted for older scripts and ignored.)
+- `poll(self)` — Fast status read used by the GUI at ~1 Hz. Defaults to snapshot().
+- `recall_setting(self, slot)`
+- `reset(self)`
+- `safe_state(self)` — Put the instrument in a state that is safe to walk away from.
+- `save_setting(self, slot)`
+- `self_test(self)`
+- `set_am_frequency(self, hz)`
+- `set_am_source(self, code)`
+- `set_am_state(self, on)`
+- `set_coherence_control(self, on)`
+- `set_frequency_thz(self, thz)`
+- `set_power_dbm(self, dbm)`
+- `set_power_uw(self, uw)`
+- `set_power_w(self, watts)`
+- `set_wavelength(self, wl_nm)`
+- `set_wavelength_nm(self, wl_nm)`
+- `snap(self, wl_nm)`
+- `snapshot(self)`
+- `status(self)`
+- `step(self, n_steps=1)`
+- `stepped_sweep(self, start_nm, stop_nm, step_nm, dwell_s=0.5, callback=None, stop_event=None, confirm=True)` — Software step + dwell. Output on at start, always off at the end.
+
 
 ## `labtools_addons.tunable_lasers.sim`
 
 Simulated HP 8168E (GPIB2::2) and SWS17101 (GPIB2::10).
 
-```python
-from labtools_addons.tunable_lasers import sim
-```
-
-### class `HP8168Model(model=HP8168D, serial='3610G00108')`
+### class `HP8168Model(model='HP8168D', serial='3610G00108')`
 
 - `handle(self, c)`
 
@@ -2140,139 +1817,112 @@ from labtools_addons.tunable_lasers import sim
 
 - `handle(self, c)`
 
-### `install(world) -> None`
+### `install(world)`
+
 
 ## `labtools_addons.tunable_lasers.sws17101`
 
 JDSU SWS17101 (TUNICS) tunable laser — native ASCII over GPIB (not SCPI).
 
-```python
-from labtools_addons.tunable_lasers import sws17101
-```
+### class `SWS17101(resource=None, inst=None, wl_min=1500.0, wl_max=1640.0)`
 
-**Constants:** `MAX_POWER_DBM`, `OPTIONS`, `SETTLE_ENABLE_S`, `SETTLE_MOTOR_S`, `SETTLE_QUERY_S`
-
-### class `SWS17101(resource: Optional[str] = None, inst=None, wl_min: float = 1500.0, wl_max: float = 1640.0)`
-
-- `close(self) -> None`
-- `safe_state(self) -> None`
-- `query(self, cmd: str, settle: float = 0.3, ready_timeout: float = 2.0) -> Optional[str]`
-- `query_float(self, cmd: str) -> Optional[float]`
-- `write(self, cmd: str) -> None`
-- `identify(self) -> Identity`
-- `enable(self, confirm: bool = True) -> None` — Output on. (``confirm`` is accepted for older scripts and ignored.)
-- `output_on(self, confirm: bool = True) -> None`
-- `disable(self) -> None`
-- `output_off(self) -> None`
-- `set_power_uw(self, uw: float)`
-- `is_on(self) -> Optional[bool]`
-- `output_is_on(self) -> Optional[bool]`
-- `set_wavelength_nm(self, wl_nm: float) -> Optional[float]`
-- `set_wavelength(self, wl_nm: float) -> Optional[float]`
-- `get_wavelength_nm(self) -> Optional[float]`
-- `get_frequency_ghz(self) -> Optional[float]`
-- `set_frequency_thz(self, thz: float)`
-- `step(self, n_steps: int = 1)`
+- `close(self)`
+- `disable(self)`
+- `enable(self, confirm=True)` — Output on. (``confirm`` is accepted for older scripts and ignored.)
+- `get_frequency_ghz(self)`
+- `get_power(self)`
+- `get_power_w(self)`
+- `get_speed(self)`
+- `get_wavelength_nm(self)`
+- `identify(self)`
+- `is_on(self)`
+- `output_is_on(self)`
+- `output_off(self)`
+- `output_on(self, confirm=True)`
+- `poll(self)` — Fast status read used by the GUI at ~1 Hz. Defaults to snapshot().
+- `query(self, cmd, settle=0.3, ready_timeout=3.0)`
+- `query_float(self, cmd)`
+- `safe_state(self)` — Put the instrument in a state that is safe to walk away from.
+- `set_coherence_control(self, on)` — Write-only on V4.02; the last value sent is remembered (unverified).
+- `set_frequency_thz(self, thz)`
+- `set_power(self, value, unit='dBm')`
+- `set_power_dbm(self, dbm)`
+- `set_power_uw(self, uw)`
+- `set_power_w(self, watts)`
+- `set_speed(self, speed)`
+- `set_unit(self, unit)`
 - `set_units_dbm(self)`
 - `set_units_mw(self)`
-- `set_unit(self, unit: str)`
-- `set_power_dbm(self, dbm: float)`
-- `set_power_w(self, watts: float)`
-- `get_power_w(self) -> Optional[float]`
-- `set_power(self, value: float, unit: str = dBm) -> Optional[float]`
-- `get_power(self) -> Optional[float]`
-- `set_speed(self, speed: int)`
-- `get_speed(self)`
-- `set_coherence_control(self, on: bool)` — Write-only on V4.02; the last value sent is remembered (unverified).
-- `stepped_sweep(self, start_nm, stop_nm, step_nm, dwell_s=0.5, callback=None, stop_event=None, confirm: bool = True)`
-- `poll(self) -> Dict[str, Any]`
-- `snapshot(self) -> Dict[str, Any]`
+- `set_wavelength(self, wl_nm)`
+- `set_wavelength_nm(self, wl_nm)`
+- `snapshot(self)`
+- `step(self, n_steps=1)`
+- `stepped_sweep(self, start_nm, stop_nm, step_nm, dwell_s=0.5, callback=None, stop_event=None, confirm=True)`
+- `write(self, cmd)`
+
 
 ## `labtools_addons.tunable_lasers.window`
 
 Tunable laser windows: wavelength / frequency, power, output. One per laser (HP 8168D/E, SWS17101).
 
-```python
-from labtools_addons.tunable_lasers import window
-```
-
-**Constants:** `HOLD_S`
-
 ### class `HP8168Window(hub, settings, main=None)`
 
+
 ### class `SWSWindow(hub, settings, main=None)`
+
+
 
 ## `labtools_addons.wbsg2`
 
 BG7TBL WB-SG2-20G RF signal generator (FTDI serial).
 
-```python
-from labtools_addons import wbsg2
-```
-
-**Constants:** `CH1_RANGE`, `CH2_RANGE`, `POWER_RANGE`
-
 ### `register(api)`
+
 
 ## `labtools_addons.wbsg2.driver`
 
 BG7TBL WB-SG2-20G signal generator (FTDI serial, 9600 baud, $X...* commands).
 
-```python
-from labtools_addons.wbsg2 import driver
-```
+### class `WBSG2(port=None, baudrate=9600, timeout=1.0, ser=None, cmd_delay=0.3)`
 
-**Constants:** `CH1_RANGE`, `CH2_RANGE`, `POWER_RANGE`
-
-### class `WBSG2(port: Optional[str] = None, baudrate: int = 9600, timeout: float = 1.0, ser=None, cmd_delay: float = 0.3)`
-
-- `options(self)`
-- `close(self) -> None`
-- `send(self, cmd: str, delay: Optional[float] = None) -> str`
-- `status(self) -> Dict[str, Any]`
-- `identify(self) -> Identity`
-- `set_ch1_hz(self, hz: int) -> Optional[int]`
-- `set_ch2_hz(self, hz: int) -> Optional[int]`
-- `set_power(self, level: int) -> Optional[int]`
-- `set_ch1_sweep(self, start_hz, stop_hz, point)`
-- `set_ch2_sweep(self, start_hz, stop_hz, point)`
+- `close(self)`
 - `exit_sweep(self)`
-- `key(self, name: str) -> str`
+- `identify(self)`
+- `key(self, name)`
+- `options(self)`
+- `poll(self)`
 - `save_eeprom(self)`
-- `set_contrast(self, level: int = 45)`
-- `snapshot(self) -> Dict[str, Any]`
-- `poll(self) -> Dict[str, Any]`
+- `send(self, cmd, delay=None)`
+- `set_ch1_hz(self, hz)`
+- `set_ch1_sweep(self, start_hz, stop_hz, point)`
+- `set_ch2_hz(self, hz)`
+- `set_ch2_sweep(self, start_hz, stop_hz, point)`
+- `set_contrast(self, level=45)`
+- `set_power(self, level)`
+- `snapshot(self)`
+- `status(self)`
+
 
 ## `labtools_addons.wbsg2.sim`
 
 Simulator for this add-on: models answer the same commands as the real instrument.
 
-```python
-from labtools_addons.wbsg2 import sim
-```
-
 ### class `WBSG2Model()`
 
 
-### `install(world) -> None`
+### `install(world)`
+
 
 ## `labtools_addons.wbsg2.window`
 
 BG7TBL WB-SG2-20G RF signal generator — separate window.
 
-```python
-from labtools_addons.wbsg2 import window
-```
-
-**Constants:** `CH1_RANGE`, `CH2_RANGE`, `POWER_RANGE`
-
 ### class `RFGenWindow(hub, settings, main=None)`
 
 - `on_devices_changed(self)`
-- `read_status(self)`
 - `on_poll(self, d)`
+- `read_status(self)`
+- `send_power(self)`
 - `set_ch1(self)`
 - `set_ch2(self)`
-- `send_power(self)`
 - `start_sweep(self)`
-

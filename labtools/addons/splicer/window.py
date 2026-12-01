@@ -42,7 +42,7 @@ class SplicerWindow(InstrumentWindow):
         self.add_tabs(self._tab_records(), extra=[("Fiber programs", self._tab_programs()),
                                                   ("Heater", self._tab_heater()),
                                                   ("Language", self._tab_language()),
-                                                  ("About", self._tab_about())])
+                                                  ("About", self._tab_about())], setup=False)
 
     # ---- plumbing ------------------------------------------------------------------------------------
     def run(self, what, fn):
@@ -70,12 +70,13 @@ class SplicerWindow(InstrumentWindow):
         self.r_sum = W.Readout("Splices done", big=True)
         self.r_unread = W.Readout("Unread")
         self.r_latest = W.Readout("Latest record no.")
-        p.add(W.hbox(self.r_sum, self.r_unread, self.r_latest, None))
-        self.e_first = QSpinBox(); self.e_first.setRange(0, 65535)
-        self.e_last = QSpinBox(); self.e_last.setRange(0, 65535)
+        self.r_machine = W.Readout("Machine no.")
+        p.add(W.hbox(self.r_sum, self.r_unread, self.r_latest, self.r_machine, None))
+        self.e_count = W.bind(self.settings, "ui.splicer.last_n", QSpinBox(), 50)
+        self.e_count.setRange(1, 3499)
         self.ck_img = QCheckBox("Include image data (raw)")
-        p.add(W.hbox(W.button("Read summary", slot=self.read_summary), W.field("From no.", self.e_first),
-                     W.field("to", self.e_last), self.ck_img,
+        p.add(W.hbox(W.button("Read summary", slot=self.read_summary), W.field("Newest", self.e_count),
+                     W.label("records", "lbl"), self.ck_img,
                      W.button("Download", "primary", self.download), W.button("Stop", slot=self._stop.set), None))
         self.prog = QProgressBar()
         p.add(self.prog)
@@ -92,35 +93,47 @@ class SplicerWindow(InstrumentWindow):
         return w
 
     def read_summary(self):
-        self.run("summary", lambda d: {**d.summary(), "latest": d.latest_record()})
+        def work(d):
+            r = d.summary()
+            r["machine_no"] = d.machine_no
+            try:
+                r["latest"] = d.latest_record()
+            except Exception as e:
+                r["latest_error"] = str(e)
+            return r
+        self.run("summary", work)
 
     def _got_summary(self, r):
         self.r_sum.set(str(r.get("welds_done", "—")))
         self.r_unread.set(str(r.get("unread", "—")))
         self.r_latest.set(str(r.get("latest", "—")))
-        if r.get("latest", -1) >= 0:
-            self.e_last.setValue(r["latest"])
-            self.e_first.setValue(max(0, r["latest"] - 49))
+        self.r_machine.set(r.get("machine_no") or "—")
+        if r.get("latest_error"):
+            self.status.setText(r["latest_error"] + " — turn on the raw log (About tab) and send it")
 
     def download(self):
-        a, b, img = self.e_first.value(), self.e_last.value(), self.ck_img.isChecked()
-        if b < a:
-            self.status.setText("'to' must not be below 'from'")
-            return
+        n, img = self.e_count.value(), self.ck_img.isChecked()
         self._stop.clear()
         br, stop = self.br, self._stop
-        self.run("records", lambda d: d.records(a, b, img, progress=lambda i, n: br.progress.emit(i, n), stop=stop))
+        self.run("records", lambda d: d.records_last(n, img, progress=lambda i, m: br.progress.emit(i, m), stop=stop))
 
-    def _got_records(self, recs):
+    def _got_records(self, res):
+        recs = res["records"]
         self.records = recs
         self.list.clear()
         for r in recs:
             text = (f"#{r['number']}  error: {r['error']}" if "error" in r else
-                    f"#{r['number']}  {r['datetime']}  {'OK' if r['success'] else 'fail'}  {r['loss_db']:.2f} dB")
+                    f"#{r['number']}  unrecognised reply ({r['length']} bytes)" if r.get("unrecognised") else
+                    f"#{r['number']}  {r['datetime']}  " + ("failed" if r["result"] == "failed" else
+                                                              f"OK  {r['loss_db']:.2f} dB"))
             it = QListWidgetItem(text)
             it.setData(Qt.UserRole, r)
             self.list.addItem(it)
-        self.status.setText(f"{len(recs)} records")
+        good = len(recs) - res["unrecognised"] - res["errors"]
+        self.status.setText(f"newest {self.e_count.value()} slots from record {res['latest']}: {good} records, "
+                            f"{res['empty']} empty, {res['unrecognised']} unrecognised, {res['errors']} errors"
+                            + (" — turn on the raw log (About tab) and send it" if res["unrecognised"] or
+                               res["errors"] else ""))
 
     def _show_record(self, it, _prev=None):
         if it is None:
@@ -154,19 +167,21 @@ class SplicerWindow(InstrumentWindow):
         v.setContentsMargins(16, 14, 16, 16)
         p = W.Panel("Fiber program (read, change, write back)")
         self.c_page = QComboBox()
-        for i in range(8):
-            self.c_page.addItem(f"Program {i + 1}", i)
+        for i, name in enumerate(P.PROGRAM_NAMES):
+            self.c_page.addItem(name, i)
         self.c_page.addItem("Current program", 8)
         p.add(W.hbox(W.field("Program", self.c_page), W.button("Read", slot=self.read_program),
                      W.button("Write changes", "primary", self.write_program), None))
         g = QGridLayout()
         self.f_prog = {}
-        for k, (key, label, _i, scale, lo, hi) in enumerate(P.PROGRAM_FIELDS + [("discharge_center",
-                                                                                   "Discharge center", 0, 1, 193, 447)]):
-            sb = W.dspin(lo, lo, hi, 1 if scale < 1 else 0, scale if scale >= 1 else 0.1)
+        for k, (key, label, _i, scale, lo, hi, unit) in enumerate(
+                [("discharge_center", "Discharge center", 0, 1, 193, 447, "")] + P.PROGRAM_FIELDS):
+            sb = W.dspin(lo, lo, hi, 1 if scale < 1 else 0, scale if scale >= 1 else 0.1, unit)
             self.f_prog[key] = sb
-            g.addWidget(W.field(f"{label} ({lo}–{hi})", sb), k // 3, k % 3)
+            g.addWidget(W.field(f"{label} ({lo}–{hi}{(' ' + unit) if unit else ''})", sb), k // 3, k % 3)
         p.add(g)
+        self.l_modes = W.label("", "mono")
+        p.add(self.l_modes)
         p.add(W.label("Only the fields shown are changed; every other byte is written back as the splicer sent "
                       "it. Ranges are the app's own limits.", "hint", wrap=True))
         v.addWidget(p)
@@ -181,6 +196,9 @@ class SplicerWindow(InstrumentWindow):
         self._prog = r
         for key, sb in self.f_prog.items():
             sb.setValue(r[key])
+        self.l_modes.setText(f"Endface quality: {P.ENDFACE.get(r['mode_a'], '?')} ({r['mode_a']})  ·  Align mode: "
+                             f"{P.ALIGN.get(r['mode_b'], '?')} ({r['mode_b']})  — shown as the app's screen orders "
+                             "them; not changed by Write")
 
     def write_program(self):
         if self._prog is None:
@@ -202,7 +220,7 @@ class SplicerWindow(InstrumentWindow):
         self.c_sleeve = QComboBox()
         for i, s in enumerate(P.SLEEVES):
             self.c_sleeve.addItem(s, i)
-        self.ck_heat = QCheckBox("Heater switch on")
+        self.ck_heat = QCheckBox("Pre-heat mode")
         self.e_times = []
         boxes = []
         for s in P.SLEEVES:
@@ -271,4 +289,24 @@ class SplicerWindow(InstrumentWindow):
                   "", "No network code: the splicer is reached over Bluetooth only."]
         t.setPlainText("\n".join(lines))
         v.addWidget(t)
+        self.ck_raw = QCheckBox("Raw log: write every byte sent and received to the log (for diagnosis)")
+        self.ck_raw.toggled.connect(self._raw_toggled)
+        self.t_raw = QTextEdit(); self.t_raw.setReadOnly(True)
+        v.addWidget(self.ck_raw)
+        v.addLayout(W.hbox(W.button("Show the last exchanges", slot=self.show_raw), None))
+        v.addWidget(self.t_raw)
         return w
+
+    def _raw_toggled(self, on):
+        hub = self.hub
+
+        def set_cb(d):
+            d.raw_cb = (lambda line: hub.emit_log("SPLICER", "raw " + line)) if on else None
+        self.run("raw log", set_cb)
+
+    def show_raw(self):
+        self.run("raw dump", lambda d: list(d.raw))
+
+    def _got_raw(self, lines):
+        if isinstance(lines, list):
+            self.t_raw.setPlainText("\n".join(lines[-200:]))

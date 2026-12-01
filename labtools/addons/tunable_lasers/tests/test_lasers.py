@@ -45,3 +45,11 @@ def test_sweep_records_the_power_meter(world, tmp_path):
     assert "saved" in w.s_status.text()
     win.close()
     pump(0.3)
+
+
+def test_sws_stale_reply_is_drained_not_read(bench):
+    las = bench.laser_sws
+    wl = las.get_wavelength_nm()
+    las.io.inst._pending.append("P=DISABLED")          # a late answer left in the buffer
+    got = las.query("L?")
+    assert las.drained == ["P=DISABLED"] and abs(float(got) - wl) < 1e-6

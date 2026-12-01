@@ -440,7 +440,7 @@ class MainWindow(QMainWindow):
                             claims.release(f.address)
                             raise RuntimeError(f"opened {f.address}, but the instrument didn't answer — is it on, "
                                                f"and at this address?" + (f" ({why})" if why else ""))
-                        if f.how == "manual" and not f.serial:  # picked by hand: learn its serial for next time
+                        if (f.how == "manual" and not f.serial) or f.bus == "BLE":   # learn its real serial
                             f.serial, f.model = ident.serial or "", ident.model or f.model
                     hooks_for(role, f)(dev)
                     res[role] = (f, dev, None)

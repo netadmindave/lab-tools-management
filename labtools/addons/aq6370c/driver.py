@@ -200,6 +200,27 @@ class AQ6370C(Device):
             time.sleep(0.5)
         return False
 
+    def auto_measure(self, timeout_s: float = 180.0) -> Dict[str, Any]:
+        """AUTO measurement (manual: :INITiate:SMODe AUTO;:INITiate): the OSA sets its own center wavelength,
+        span, reference level and resolution for the signal at its input, then sweeps. Completion is bit 4 of
+        the operation event register (:STATus:OPERation:EVENt?, cleared by reading). Returns the settings it
+        chose and the trace."""
+        self.io.try_query(":STAT:OPER:EVEN?", 2000)              # clear old events
+        self.w(":INIT:SMOD AUTO")
+        self.w(":INIT")
+        t_end = time.time() + timeout_s
+        while True:
+            r = self.io.try_query(":STAT:OPER:EVEN?", 2000)
+            try:
+                if int(float(r)) & 16:
+                    break
+            except (TypeError, ValueError):
+                pass
+            if time.time() > t_end:
+                raise DeviceError(f"AQ6370C auto measurement didn't finish in {timeout_s:g} s")
+            time.sleep(0.5)
+        return {"settings": self.settings(), "trace": self.fetch_trace()}
+
     def repeat_sweep(self, trace="TRA"):
         self.w(f":TRAC:ACT {trace}"); self.w(":INIT:SMOD REP"); self.w(":INIT")
 
