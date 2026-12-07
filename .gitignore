@@ -11,3 +11,5 @@ settings.json
 comb_status.json
 Lab Tools data/
 .ipynb_checkpoints/
+.build-venv/
+*.spec.bak

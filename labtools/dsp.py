@@ -47,9 +47,27 @@ def _A(F, r, kc, deriv=False):
     return (a, (Fk * dk).sum(1)) if deriv else a
 
 
+def _bisect(f, a, b, xtol=1e-12, maxiter=200):
+    """Root of f in [a, b] (f(a), f(b) of opposite sign) by bisection — stands in for scipy's brentq."""
+    fa = f(a)
+    for _ in range(maxiter):
+        m = 0.5 * (a + b)
+        fm = f(m)
+        if fm == 0 or (b - a) / 2 < xtol:
+            return m
+        if (fa > 0) == (fm > 0):
+            a, fa = m, fm
+        else:
+            b = m
+    return 0.5 * (a + b)
+
+
 def quicklook(v: np.ndarray, dt: float, expected_hz: float, search_hz: float = 1e6):
     """Sub-bin frequency estimate. Returns (f_hz, sigma_f_hz, snr_db)."""
-    from scipy.optimize import brentq
+    try:
+        from scipy.optimize import brentq
+    except ImportError:                  # the portable exe has no scipy
+        brentq = _bisect
     N = len(v)
     df = 1.0 / (N * dt)
     F = np.fft.rfft(v - v.mean())

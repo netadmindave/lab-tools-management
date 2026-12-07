@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 + patches 1–8
+## 0.1.0 + patches 1–9
 * Built from benchctl 0.4.0 with the add-on manager; nothing connects at start-up; shared instrument claims.
 * Patch 1: fiber splicer protocol rebuilt from the vendor app (framing, allowlist, parsers), tests restored.
 * 2: Devices dialog crash fix. 3: Rigol — all 889 programming-guide settings, "Check against this scope".
@@ -16,4 +16,7 @@
   overwritten by live updates, Reconnect on instrument windows, tabs pinned while a page scrolls, Help →
   Diagnostics and the freeze recorder, settings with no reply named in the log, HP 8563E frequencies sent with
   full resolution.
+* 9: builds as a portable Windows program: `build_exe.bat` (one file `dist\Lab Tools.exe`, or `folder`), the GitHub
+  workflow "Build portable exe", program icon and "Starting…" splash; the exe never tries to pip-install; the
+  Rigol frequency estimate no longer needs scipy.
 * Command-line tool `lab-tools-cli` (roles, scan, info, options, get, set, do, poll, addons).

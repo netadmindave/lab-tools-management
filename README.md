@@ -29,6 +29,10 @@ lab-tools               (or: lab-tools --sim)
 lab-tools-cli roles
 ```
 
+**Portable Windows program** (no Python on the PC): run `build_exe.bat` → `dist\Lab Tools.exe`
+(`build_exe.bat folder` for a faster-starting folder), or the GitHub workflow "Build portable exe" — see
+[Installation](docs/installation.md#portable-program-windows-10--11-64-bit).
+
 ## Documentation
 
 * [Installation](docs/installation.md) · [User guide](docs/user-guide.md) · [Configuration](docs/configuration.md)

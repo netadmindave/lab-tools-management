@@ -1,0 +1,57 @@
+name: Build portable exe
+
+on:
+  workflow_dispatch:          # "Run workflow" button on the Actions tab
+  push:
+    tags: ["v*"]              # e.g. v0.1.2 -> also attached to the GitHub release
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5          # clean python.org Python: no Anaconda / MKL in the build
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip pyinstaller
+          python -m pip install ".[gui]"
+          python -m pip install --only-binary=:all: pyserial pyvisa bleak
+      - name: Build one file (Lab Tools.exe)
+        run: python -m PyInstaller --clean --noconfirm packaging/lab_tools.spec
+      - name: Build one folder
+        shell: cmd
+        run: |
+          set LT_ONEDIR=1
+          python -m PyInstaller --noconfirm packaging/lab_tools.spec --distpath dist-folder
+      - name: Smoke test (simulator, no hardware) - CLI and the full GUI
+        shell: cmd
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          "dist\Lab Tools.exe" cli --sim --settings %RUNNER_TEMP%\s.json roles || exit /b 1
+          start /wait "" "dist\Lab Tools.exe" --sim --settings %RUNNER_TEMP%\g.json --no-scan --quit-after 10
+          if errorlevel 1 exit /b 1
+          "dist-folder\Lab Tools\Lab Tools.exe" cli --sim --settings %RUNNER_TEMP%\s2.json roles || exit /b 1
+      - name: Sizes
+        shell: pwsh
+        run: |
+          "{0:N1} MB  Lab Tools.exe" -f ((Get-Item 'dist/Lab Tools.exe').Length / 1MB)
+          "{0:N1} MB  folder" -f ((Get-ChildItem 'dist-folder/Lab Tools' -Recurse | Measure-Object Length -Sum).Sum / 1MB)
+      - name: Zip the folder build
+        shell: pwsh
+        run: Compress-Archive -Path 'dist-folder/Lab Tools' -DestinationPath 'Lab Tools-folder.zip'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LabTools-windows
+          path: |
+            dist/Lab Tools.exe
+            Lab Tools-folder.zip
+      - name: Attach to the release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/Lab Tools.exe
+            Lab Tools-folder.zip
