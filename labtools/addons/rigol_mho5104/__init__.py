@@ -22,6 +22,8 @@ def _summary(d):
 
 
 def register(api):
+    from .collect import CHANNELS, HINT
+    api.add_collect("rigol_mho5104", CHANNELS, hint=HINT)
     api.add_device("rigol_mho5104", RigolMHO5104, "Rigol MHO5104 oscilloscope")
     api.add_role("scope", "Oscilloscope · Rigol MHO5104", ["rigol_mho5104"], capabilities=("scope",),
                  poll_s=2.0, bench_row=True, order=30)

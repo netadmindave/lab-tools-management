@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 + patches 1–7
+## 0.1.0 + patches 1–8
 * Built from benchctl 0.4.0 with the add-on manager; nothing connects at start-up; shared instrument claims.
 * Patch 1: fiber splicer protocol rebuilt from the vendor app (framing, allowlist, parsers), tests restored.
 * 2: Devices dialog crash fix. 3: Rigol — all 889 programming-guide settings, "Check against this scope".
@@ -9,4 +9,11 @@
 * 6: number + unit fields everywhere; PM100USB head/ranges/error reporting; HP 8563E single/continuous, peak
   checkbox, stitched tab; WB-SG2 defaults; Koolertron Waveform / DC tabs; connect checks the instrument answers.
 * 7: the chosen 10 MHz reference is remembered and applied on connect.
+* 8: **Data collection** page (DATA): linked collection from several instruments (all or none, one CSV), settings
+  steps after a number of samples (written with read-back, settle time, sweep fill), loops of the whole collection
+  with a pause; every instrument's settings appear automatically, measurements declared with `api.add_collect`
+  (HP 8563E, Rigol, PM100USB, AQ6370C); SuperK emission never stepped. From Vescent Lock Management: typing isn't
+  overwritten by live updates, Reconnect on instrument windows, tabs pinned while a page scrolls, Help →
+  Diagnostics and the freeze recorder, settings with no reply named in the log, HP 8563E frequencies sent with
+  full resolution.
 * Command-line tool `lab-tools-cli` (roles, scan, info, options, get, set, do, poll, addons).

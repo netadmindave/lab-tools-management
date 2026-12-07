@@ -33,6 +33,8 @@ def _summary(d):
 
 
 def register(api):
+    from .collect import CHANNELS, OPTIONS, HINT
+    api.add_collect("hp8563e", CHANNELS, OPTIONS, hint=HINT)
     api.add_device("hp8563e", HP8563E, "HP 8563E")
     api.add_role("sa", "Spectrum analyzer · HP 8563E", ["hp8563e"], capabilities=("spectrum",),
                  poll_s=3.0, bench_row=True, order=40)

@@ -36,6 +36,8 @@ def _summary(d):
 
 
 def register(api):
+    api.add_collect("superk", no_step=("emission", "reset_interlock", "format_confirmed"),
+                    hint="Settings: mode, repetition rate, flux, burst (steppable), emission and interlock (recorded only — a step never turns emission on).")
     api.add_device("superk", SuperKCompact, "NKT SuperK COMPACT")
     api.add_role("superk", "Supercontinuum · SuperK COMPACT", ["superk"], capabilities=("light_source",),
                  bench_row=True, order=70)

@@ -72,6 +72,8 @@ def _summary(d):
 
 
 def register(api):
+    api.add_collect("hp8168", hint="Settings only: wavelength, power, modulation … (steppable); about 0.1 s per setting on GPIB.")
+    api.add_collect("sws17101", hint="Settings only: wavelength, power, coherence … (steppable).")
     api.add_device("hp8168", HP8168, "HP 8168D/E tunable laser")
     api.add_device("sws17101", SWS17101, "JDSU SWS17101 tunable laser")
     api.add_role("laser_hp", "Tunable laser · HP 8168D/E", ["hp8168"], capabilities=("tunable_laser",),

@@ -67,6 +67,8 @@ def main(argv=None) -> int:
     if args.sim:
         from .. import sim
         sim.install(settings=settings)
+    from .stall_monitor import start as _start_stall_monitor      # writes freeze_*.txt if the window hangs
+    _start_stall_monitor(os.path.dirname(str(settings.path)))
     win = MainWindow(settings, simulated=args.sim)
     for a in failed:
         win.hub.emit_log("ADDON", f"{a.name}: {a.state} — {(a.error or '').strip().splitlines()[-1] if a.error else ''}")

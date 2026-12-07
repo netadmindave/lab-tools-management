@@ -11,6 +11,7 @@ Generated from the source by `tools/gen_api_reference.py`: each public class, fu
 - [`labtools.addonkit.manifest`](#labtoolsaddonkitmanifest)
 - [`labtools.addonkit.registry`](#labtoolsaddonkitregistry)
 - [`labtools.cli`](#labtoolscli)
+- [`labtools.collect`](#labtoolscollect)
 - [`labtools.core`](#labtoolscore)
 - [`labtools.core.base`](#labtoolscorebase)
 - [`labtools.core.claims`](#labtoolscoreclaims)
@@ -26,14 +27,17 @@ Generated from the source by `tools/gen_api_reference.py`: each public class, fu
 - [`labtools.gui.app`](#labtoolsguiapp)
 - [`labtools.gui.cards`](#labtoolsguicards)
 - [`labtools.gui.connections`](#labtoolsguiconnections)
+- [`labtools.gui.help`](#labtoolsguihelp)
 - [`labtools.gui.log_window`](#labtoolsguilog_window)
 - [`labtools.gui.main_window`](#labtoolsguimain_window)
 - [`labtools.gui.options_panel`](#labtoolsguioptions_panel)
 - [`labtools.gui.page_base`](#labtoolsguipage_base)
 - [`labtools.gui.pages`](#labtoolsguipages)
+- [`labtools.gui.pages.collect`](#labtoolsguipagescollect)
 - [`labtools.gui.pages.overview`](#labtoolsguipagesoverview)
 - [`labtools.gui.plots`](#labtoolsguiplots)
 - [`labtools.gui.reference_panel`](#labtoolsguireference_panel)
+- [`labtools.gui.stall_monitor`](#labtoolsguistall_monitor)
 - [`labtools.gui.theme`](#labtoolsguitheme)
 - [`labtools.gui.widgets`](#labtoolsguiwidgets)
 - [`labtools.gui.windows`](#labtoolsguiwindows)
@@ -41,10 +45,12 @@ Generated from the source by `tools/gen_api_reference.py`: each public class, fu
 - [`labtools.gui.worker`](#labtoolsguiworker)
 - [`labtools.settings`](#labtoolssettings)
 - [`labtools_addons.aq6370c`](#labtools_addonsaq6370c)
+- [`labtools_addons.aq6370c.collect`](#labtools_addonsaq6370ccollect)
 - [`labtools_addons.aq6370c.driver`](#labtools_addonsaq6370cdriver)
 - [`labtools_addons.aq6370c.sim`](#labtools_addonsaq6370csim)
 - [`labtools_addons.aq6370c.window`](#labtools_addonsaq6370cwindow)
 - [`labtools_addons.hp8563e`](#labtools_addonshp8563e)
+- [`labtools_addons.hp8563e.collect`](#labtools_addonshp8563ecollect)
 - [`labtools_addons.hp8563e.driver`](#labtools_addonshp8563edriver)
 - [`labtools_addons.hp8563e.sim`](#labtools_addonshp8563esim)
 - [`labtools_addons.hp8563e.window`](#labtools_addonshp8563ewindow)
@@ -53,10 +59,12 @@ Generated from the source by `tools/gen_api_reference.py`: each public class, fu
 - [`labtools_addons.jds6600.sim`](#labtools_addonsjds6600sim)
 - [`labtools_addons.jds6600.window`](#labtools_addonsjds6600window)
 - [`labtools_addons.pm100usb`](#labtools_addonspm100usb)
+- [`labtools_addons.pm100usb.collect`](#labtools_addonspm100usbcollect)
 - [`labtools_addons.pm100usb.driver`](#labtools_addonspm100usbdriver)
 - [`labtools_addons.pm100usb.sim`](#labtools_addonspm100usbsim)
 - [`labtools_addons.pm100usb.window`](#labtools_addonspm100usbwindow)
 - [`labtools_addons.rigol_mho5104`](#labtools_addonsrigol_mho5104)
+- [`labtools_addons.rigol_mho5104.collect`](#labtools_addonsrigol_mho5104collect)
 - [`labtools_addons.rigol_mho5104.driver`](#labtools_addonsrigol_mho5104driver)
 - [`labtools_addons.rigol_mho5104.freqmon`](#labtools_addonsrigol_mho5104freqmon)
 - [`labtools_addons.rigol_mho5104.guide_tab`](#labtools_addonsrigol_mho5104guide_tab)
@@ -95,6 +103,7 @@ The object every add-on's ``register(api)`` receives.
 ### class `AddonAPI(info, registry=…)`
 
 - `add_chain_pill(self, key, caption, role, update, order=100)` — A status pill in the top lock-chain bar, updated from ``role``'s polls.
+- `add_collect(self, kind, channels=(), options=(), settings=True, exclude_settings=(), hint='', no_step=())` — How instruments of ``kind`` show up in **Data collection** (see docs/addon-guide.md).
 - `add_device(self, kind, cls, label='')` — An instrument driver class (subclass of labtools.Device).
 - `add_menu_action(self, menu, label, fn)` — An entry in the main menu bar; ``fn(main_window)``.
 - `add_opener(self, kind, fn)` — How to open a found instrument. Serial instruments use ``serial_opener``; VISA ones need none.
@@ -203,7 +212,7 @@ What the loaded add-ons contribute. The shell (discovery, GUI, simulator) reads 
 How one instrument uses the shared 10 MHz (GPS) reference — shown in the Overview list.
 
 
-### class `Registry(addons=…, roles=…, drivers=…, serial_probes=…, visa_classifiers=…, visa_probes=…, scanners=…, openers=…, on_connect=…, pages=…, windows=…, overview=…, chain=…, safe_standby=…, summaries=…, sim_hooks=…, menu_actions=…, references=…)`
+### class `Registry(addons=…, roles=…, drivers=…, serial_probes=…, visa_classifiers=…, visa_probes=…, scanners=…, openers=…, on_connect=…, pages=…, windows=…, overview=…, chain=…, safe_standby=…, summaries=…, sim_hooks=…, menu_actions=…, references=…, collect=…)`
 
 - `clear(self)`
 - `driver(self, kind)`
@@ -267,6 +276,94 @@ Lab Tools Management (Lab Tools) — command-line tool.
 ### `main(argv=None)`
 
 ### `run(argv=None, extra_parsers=None, extra_commands=None)`
+
+
+## `labtools.collect`
+
+Data collection: one linked collection from several instruments, with setting steps and loops.
+
+### class `Channel(key, label, unit, read, group='Measurements', default=False)`
+
+One quantity a sample can record. ``read(device, cache, options)`` runs on the instrument's thread; ``cache`` is shared by the quantities of one sample (read a multi-value reply once).
+
+
+### class `CollectConfig(role='', kind='', channels=…, average_n=1, options=…, label='')`
+
+One instrument in the collection.
+
+
+### class `CollectSpec(channels=…, options=…, settings=True, exclude=(), hint='', no_step=())`
+
+
+### class `Collection(plan, folder, name='', clock=…)`
+
+- `actual_rate_hz(self, i)`
+- `due(self, i, now=None)`
+- `failed(self, i, e)`
+- `finish(self, status='done', detail='')`
+- `next_write(self)`
+- `open_slot(self, now)`
+- `progress(self)` — 0…1 over the whole collection (all loops), or None when it runs until stopped.
+- `restore_writes(self)` — Afterwards (option): the stepped settings' values from before the start.
+- `segment_samples(self)`
+- `settings_used(self)`
+- `start(self, snapshots=None, before=None)`
+- `taken(self, i, res)`
+- `tick(self, now=None)` — Phase changes driven by time: settled, pause over, segment period over.
+- `write_done(self, role, key, readback)`
+- `write_failed(self, role, key, e)`
+- `write_settings(self)`
+
+### class `InstrumentRun(cfg)`
+
+- `sample(self, dev)`
+
+### class `Plan(items, interval_s=1.0, duration_s=600.0, stepped=…, steps=…, loops=1, settle_s=0.0, loop_pause_s=0.0, restore=False)`
+
+- `estimated_s(self)`
+- `samples_per_loop(self)`
+- `segments(self)` — Samples per segment of one loop: one per step, or one segment of the sample period.
+
+### class `Step(samples, values=…)`
+
+
+### class `Stepped(role, key, label='', unit='')`
+
+A setting the steps change: ``role``'s Opt ``key``.
+
+- `id`
+
+### `cached(cache, name, fn)`
+
+Read once per sample: ``cached(cache, "status", dev.status)``.
+
+### `check_ready(items, connected, plan=None)`
+
+Why the linked collection can't start ([] = it can). Every instrument must be able to run.
+
+### `fill_values(start, stop, count=0, step=0.0, log=False)`
+
+Values for a sweep of one setting: ``count`` points (linear or log) or every ``step`` from start to stop.
+
+### `hint_for(kind)`
+
+### `options_for(kind)`
+
+### `parse_value(text, opt)`
+
+A step value typed in the table → the value to write for ``opt`` (an Opt).
+
+### `quantities_for(kind)`
+
+Declared measurements, then the readable number / on-off settings (prefixed ``set.``).
+
+### `read_sample(dev, chans, average_n=1, options=None, clock=…)`
+
+Read the quantities (averaged over ``average_n`` readings); runs on the instrument's worker thread.
+
+### `settable_for(kind)`
+
+Writable settings (Opt) that a step can change.
 
 
 ## `labtools.core`
@@ -682,6 +779,20 @@ Startup dialog: scan, show what was found, assign roles (by serial), connect.
 - `swap_opls(self)`
 
 
+## `labtools.gui.help`
+
+Help → Diagnostics: what the app is doing now (memory, threads, window pauses, each instrument's polling).
+
+### class `DiagnosticsDialog(hub, parent=None)`
+
+- `refresh(self)`
+- `text(self)`
+
+### `diagnostics(hub)`
+
+[(label, value)] — the app as a whole, then one row per instrument.
+
+
 ## `labtools.gui.log_window`
 
 Logs window: everything the app logs, for troubleshooting.
@@ -735,8 +846,10 @@ Main window shell: lock-chain bar, navigation, pages, status bar, instrument win
 - `open_logs(self)`
 - `open_window(self, key)`
 - `page_specs`
+- `reconnect_role(self, role)` — The Reconnect button on a device's page or window: close the connection and open it again at the same address (the one in use, else the saved one). The instrument itself is not changed. Nothing known → the device finder opens. Returns False if there was nothing to reconnect to.
 - `restart(self)` — Close (instruments left exactly as they are) and start again.
 - `safe_standby(self)`
+- `show_diagnostics(self)` — Help → Diagnostics: memory, threads, window pauses / recorded freezes, each instrument's polling.
 - `show_page(self, key)`
 - `startup(self)` — Lab Tools never connects by itself: instruments connect only when you press Connect (in an instrument window or in Devices…). An instrument another app has connected can't be connected here.
 - `switch_to_sim(self)`
@@ -774,12 +887,59 @@ A scrollable page bound to one or more roles. Subclasses build ``self.content``.
 - `header(self, title, sub='', pills=(), buttons=())`
 - `on_devices_changed(self)`
 - `on_poll(self, role, data)`
+- `reconnect_button(self, role)` — Close this device's connection and open it again (the instrument's settings aren't changed).
 - `remember_state(self, role=None)` — Read the device snapshot and store it as 'last session' in the settings file.
+- `resizeEvent(self, e)`
 - `restore_last_session(self, role=None)`
 - `save_snapshot_csv(self, role=None)`
+- `showEvent(self, e)`
 
 
 ## `labtools.gui.pages`
+
+
+## `labtools.gui.pages.collect`
+
+Data collection — one linked collection from several instruments, with setting steps and loops.
+
+### class `CollectPage(hub, settings, main=None)`
+
+- `add_card(self, saved=None)`
+- `add_step_row(self)`
+- `add_stepped(self, role=None, key=None)`
+- `browse(self)`
+- `build_steps(self)` — The table → steps with typed values (raises ValueError naming the cell).
+- `clear_steps(self)`
+- `collectable_roles(self)`
+- `fill_sweep(self)`
+- `kind_of(self, role)`
+- `new_collection(self)`
+- `on_app_close(self)`
+- `on_devices_changed(self)`
+- `open_folder(self)`
+- `plan(self, steps=None)`
+- `refresh_status(self)`
+- `refresh_step_choices(self)`
+- `remove_card(self, card)`
+- `remove_step_row(self)`
+- `remove_stepped(self)`
+- `running(self)`
+- `save_cards(self)`
+- `start(self)` — All or none: every instrument ready, every step value valid, every instrument's settings readable.
+- `stop(self)`
+- `update_plan(self)`
+
+### class `InstrumentCard(page, n, saved=None)`
+
+- `config(self)`
+- `fastest_hz(self)`
+- `fill_instruments(self)`
+- `kind(self)`
+- `label(self)`
+- `role(self)`
+- `show_state(self, i=None)`
+- `test_read(self)`
+- `tested(self, r)`
 
 
 ## `labtools.gui.pages.overview`
@@ -830,6 +990,18 @@ Overview panel: which instruments use the 10 MHz (GPS) reference, and whether it
 {role: {input, mode, in_use}} for every declared reference user (used in data-file headers).
 
 
+## `labtools.gui.stall_monitor`
+
+Freeze recorder: when the window stops responding, save what every thread is doing.
+
+### class `StallMonitor(folder, stall_s=10.0, repeat_s=60.0, max_files=5, parent=None)`
+
+- `dump(self, gap)` — Write every thread's stack to a file; returns its path.
+- `stop(self)`
+
+### `start(folder)`
+
+
 ## `labtools.gui.theme`
 
 Dark instrument theme (matches the mockups).
@@ -861,6 +1033,12 @@ Rolling time series for trend plots.
 
 - `add(self, **vals)`
 - `series(self, key)`
+
+### class `LiveDoubleSpinBox(*a, **k)`
+
+
+### class `LiveSpinBox(*a, **k)`
+
 
 ### class `LogView(max_lines=2000)`
 
@@ -951,6 +1129,10 @@ Bench plot: auto-range, Ctrl+wheel zoom, SI-prefixed axes for SI units, right-cl
 
 ### `table(headers, rows=0, stretch_last=True)`
 
+### `user_editing(w)`
+
+True while the user is typing in ``w``: it has the keyboard focus and holds typed, not yet entered text. Live updates from the instruments skip such a box until Enter is pressed or focus leaves, so what is being typed isn't overwritten by the next poll.
+
 ### `vbox(*items, spacing=10, margins=(0, 0, 0, 0))`
 
 
@@ -1036,6 +1218,11 @@ Yokogawa AQ6370C optical spectrum analyzer over GPIB.
 ### `register(api)`
 
 
+## `labtools_addons.aq6370c.collect`
+
+Yokogawa AQ6370C in Data collection: peak wavelength, level and −3 dB width from one sweep per sample.
+
+
 ## `labtools_addons.aq6370c.driver`
 
 Yokogawa AQ6370C optical spectrum analyzer (GPIB, SCPI).
@@ -1105,6 +1292,11 @@ Yokogawa AQ6370C optical spectrum analyzer — separate window.
 HP 8563E spectrum analyzer over GPIB.
 
 ### `register(api)`
+
+
+## `labtools_addons.hp8563e.collect`
+
+HP 8563E in Data collection: marker peak, marker counter and the peak's −3 dB width (its settings — center, span, RBW, reference … — appear by themselves from the driver's options and can be stepped).
 
 
 ## `labtools_addons.hp8563e.driver`
@@ -1262,6 +1454,11 @@ Thorlabs PM100USB optical power meter (USB, VISA).
 ### `register(api)`
 
 
+## `labtools_addons.pm100usb.collect`
+
+Thorlabs PM100USB in Data collection: optical power.
+
+
 ## `labtools_addons.pm100usb.driver`
 
 Thorlabs PM100USB optical power meter (USB-TMC, SCPI).
@@ -1318,6 +1515,11 @@ Thorlabs PM100USB window: live power (W and dBm), wavelength, range, zero, trend
 Rigol MHO5104 oscilloscope (USB, VISA).
 
 ### `register(api)`
+
+
+## `labtools_addons.rigol_mho5104.collect`
+
+Rigol MHO5104 in Data collection: the scope's own automatic measurements on CH1–CH4.
 
 
 ## `labtools_addons.rigol_mho5104.driver`

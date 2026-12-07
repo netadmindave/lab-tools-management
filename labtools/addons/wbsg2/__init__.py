@@ -36,6 +36,7 @@ def _contrast_on_connect(dev, settings):
 
 
 def register(api):
+    api.add_collect("wbsg2", hint="Settings only: CH1 / CH2 frequency and CH2 power level (steppable); the generator has no power query, so power is the last value sent.")
     api.add_device("wbsg2", WBSG2, "BG7TBL WB-SG2-20G")
     api.add_role("rfgen", "20 GHz function generator · WB-SG2-20G", ["wbsg2"], capabilities=("rf_generator",),
                  poll_s=3.0, bench_row=True, order=50)

@@ -133,6 +133,7 @@ class Registry:
     sim_hooks: List[Tuple[Callable[[Any], None], str]] = field(default_factory=list)
     menu_actions: List[Tuple[str, str, Callable[[Any], None], str]] = field(default_factory=list)
     references: List[RefSpec] = field(default_factory=list)
+    collect: Dict[str, Any] = field(default_factory=dict)          # kind -> CollectSpec (Data collection)
 
     def clear(self):
         self.__init__()

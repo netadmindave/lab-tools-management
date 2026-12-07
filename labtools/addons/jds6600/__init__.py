@@ -21,6 +21,7 @@ def _summary(d):
 
 
 def register(api):
+    api.add_collect("jds6600", hint="Settings only: both channels' frequency, amplitude, offset, duty, waveform, output (all steppable) and the built-in counter (front panel in MEASURE mode).")
     api.add_device("jds6600", JDS6600, "Koolertron GH-CJDS66")
     api.add_role("fgen", "Low frequency function generator · Koolertron", ["jds6600"], capabilities=("function_generator",),
                  poll_s=2.0, bench_row=True, order=51)

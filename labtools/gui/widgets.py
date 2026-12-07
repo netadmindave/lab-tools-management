@@ -236,6 +236,17 @@ def vbox(*items, spacing: int = 10, margins=(0, 0, 0, 0)) -> QVBoxLayout:
     return v
 
 
+def user_editing(w: QWidget) -> bool:
+    """True while the user is typing in ``w``: it has the keyboard focus and holds typed, not yet entered
+    text. Live updates from the instruments skip such a box until Enter is pressed or focus leaves,
+    so what is being typed isn't overwritten by the next poll."""
+    le = w if isinstance(w, QLineEdit) else (getattr(w, "num", None) if isinstance(getattr(w, "num", None), QLineEdit)
+                                             else getattr(w, "lineEdit", lambda: None)())
+    if le is None or not (w.hasFocus() or le.hasFocus()):
+        return False
+    return le.isModified()
+
+
 # prefixes offered per unit (anything else: the full p…G range)
 _PREFIX_SETS = {
     "Hz": ["m", "", "k", "M", "G"], "s": ["p", "n", "µ", "m", ""], "V": ["µ", "m", ""],
@@ -303,6 +314,7 @@ class EngEdit(QWidget):
             return None
 
     def _commit(self):
+        self.num.setModified(False)              # entered: the text is the value now, live updates may resume
         v = self._parse()
         if v is not None:
             old, self._v = self._v, v
@@ -345,6 +357,8 @@ class EngEdit(QWidget):
         return self._v
 
     def setValue(self, v: float):
+        if user_editing(self):                   # don't overwrite what is being typed (see user_editing)
+            return
         self._v = float(v)
         self._show()
 
@@ -369,9 +383,33 @@ class NumEdit(EngEdit):
         return f"{v:.7g}"
 
 
+class _LiveSpin:
+    """Spin box whose ``setValue`` (live updates) leaves the box alone while the user is typing in it."""
+
+    def _live_init(self):
+        self.lineEdit().editingFinished.connect(lambda: self.lineEdit().setModified(False))
+
+    def setValue(self, v):
+        if user_editing(self):
+            return
+        super().setValue(v)
+
+
+class LiveDoubleSpinBox(_LiveSpin, QDoubleSpinBox):
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        self._live_init()
+
+
+class LiveSpinBox(_LiveSpin, QSpinBox):
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        self._live_init()
+
+
 def dspin(value: float = 0.0, lo: float = -1e12, hi: float = 1e12, decimals: int = 4,
           step: float = 0.1, suffix: str = "") -> QDoubleSpinBox:
-    s = QDoubleSpinBox()
+    s = LiveDoubleSpinBox()
     s.setRange(lo, hi)
     s.setDecimals(decimals)
     s.setSingleStep(step)
@@ -384,7 +422,7 @@ def dspin(value: float = 0.0, lo: float = -1e12, hi: float = 1e12, decimals: int
 
 
 def ispin(value: int = 0, lo: int = 0, hi: int = 10**9, suffix: str = "") -> QSpinBox:
-    s = QSpinBox()
+    s = LiveSpinBox()
     s.setRange(lo, hi)
     s.setValue(value)
     s.setKeyboardTracking(False)

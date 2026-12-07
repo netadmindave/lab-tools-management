@@ -13,6 +13,50 @@ scan results on the right. **Rescan** probes every port (instruments another app
 **Settings → Add-ons** enables, disables and installs add-ons (restart to apply).
 
 All numeric fields with a unit are a number box plus a unit list (e.g. `1` + `mHz`); typing `1.5m` also works.
+While you type in a field, live updates from the instrument leave it alone until you press Enter or leave it.
+
+Each instrument window has **Reconnect** next to Connect / Disconnect: it closes the connection and opens it again at
+the same address without changing the instrument. **Help → Diagnostics** shows memory, threads, window pauses and each
+instrument's poll time (copy it into a report if the app gets sluggish). If the window ever stops responding for 10 s
+or more, the thread stacks are saved as `freeze_<date>_<time>.txt` in the log folder.
+
+## Data collection
+
+**DATA → Data collection** records several instruments together. They are linked: they start together, sample on one
+clock and stop together. If any of them can't run, none start; if one fails while running (5 failed reads in a row,
+or a setting can't be written), the whole collection stops.
+
+**Collection** — the folder, a name, the **sample rate** (all instruments) and the **sample period** (how long, or
+until stopped). **Loops** repeats the whole collection N times or until stopped, with an optional **pause between
+loops**. **Afterwards, put the stepped settings back** (off by default) writes the stepped settings' values from
+before the start once the collection ends.
+
+**Instruments** — **Add instrument** adds a card; choosing the instrument switches the card to what it can record:
+its measurements (e.g. the HP 8563E's marker peak, marker counter and −3 dB width; the Rigol's automatic
+measurements on CH1–CH4; the PM100USB's power; the AQ6370C's peak wavelength, level and width) and, under
+**Settings**, every setting it can read (use the search box). **Readings averaged per sample** averages several
+readings into one sample. **Test read** takes one sample and shows how long it took and the fastest rate it allows.
+
+**Steps — change settings after a number of samples.** Pick an instrument in the collection and one of its settings,
+**Add setting** (several settings can step together — e.g. the function generator's CH1 frequency and the spectrum
+analyzer's center frequency). Each row of the table is a step: the value for each stepped setting and the number of
+samples to record. At each step the values are written and read back, the **settle time** passes, then the step's
+samples are recorded; then the next row. Values take SI prefixes and units (`1.5k`, `10 MHz`, `200u`), choices their
+name, on/off settings `on` / `off`. **Fill** makes the rows of a sweep for one setting (from, to, a number of points
+or a step, linear or log); the other stepped settings keep the first row's values. With steps, the sample period
+isn't used: one loop is all the steps. An instrument that is only stepped (a generator) needs no quantity ticked.
+Settings that turn something on — SuperK emission and interlock reset — are recorded but never offered for stepping.
+
+**Start** checks everything first (every instrument connected, every step value valid) and reads every instrument's
+settings for the record. While running and afterwards the page shows the settings used, the steps (the current one
+marked) and the status: loop, step, phase (writing settings · settling · sampling · pause between loops), progress,
+start and finish, and per instrument samples, missed slots, actual rate and read time. **Stop** ends it at once;
+**New collection** brings the forms back with the same settings.
+
+Files: `<name>_<start>.csv` — a row per sample: loop, step, slot and its time, the stepped settings' values as read
+back, then for each instrument the time it was read and its quantities (blank = missed) — and
+`<name>_<start>_settings.json`: the settings used, the steps, every instrument's settings at the start, the values
+before the start, the result and the events (each step's writes).
 
 ## Oscilloscope · Rigol MHO5104
 

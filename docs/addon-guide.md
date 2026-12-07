@@ -105,6 +105,7 @@ GUI classes are given as `"module:Class"` strings relative to your package. That
 | `add_menu_action(menu, label, fn)` | a menu entry; `fn(main_window)` |
 | `add_reference(role, input, mode, status=fn, option=key, detail=fn, note="")` | a row in the Overview **10 MHz reference · GPS** list. `mode`: `"switch"` (the list's Enable box writes bool option `option`), `"auto"` (switches by itself), `"always"` (hard-wired), `"status"` (read-only). `status(poll) -> True/False/None` says whether it is on the reference now, so put that value in `poll()` |
 | `add_sim(fn)` | `fn(world)` builds your simulated instrument (`"sim:install"` works) |
+| `add_collect(kind, channels=(), options=(), settings=True, exclude_settings=(), hint="", no_step=())` | how the instrument shows up in **Data collection**: measurements it can record, collection options, settings never to step (§8a) |
 
 If `register` raises an exception, everything that add-on registered is rolled back and the manager shows the traceback. The rest of the app keeps running.
 
@@ -332,6 +333,78 @@ The page bridges the callbacks into the GUI with signals. `ask` blocks the seque
 
 ---
 
+## 8a. How an instrument shows up in Data collection
+
+The **Data collection** page (DATA in the navigation) records several instruments together on one clock, can change
+instrument settings after a number of samples (steps) and repeat the whole thing (loops). Every add-on's instrument
+takes part. What it offers there comes from two places:
+
+**1. Its settings — automatic.** Every `Opt` in the driver's options table appears by itself:
+
+* each readable `number`, `int` or `bool` setting is a quantity the user can tick under *Settings* on the
+  instrument's card (searchable — the Rigol has hundreds); its column is `<role>.set.<key> (<unit>)`;
+* each writable `number`, `int`, `choice`, `bool` or `text` setting can be **stepped**: picked in the Steps panel,
+  given a value per step, written with read-back before the step's samples (a write that fails stops the whole
+  collection). Choice values are typed by name, numbers with SI prefixes and units, bools as on / off.
+
+So a new add-on with a good `OPTIONS` table already works in Data collection without any extra code. Read-only
+settings (`set=None`) are recorded but never offered for stepping. `action` options are never used.
+
+**2. Its measurements — declared** with `api.add_collect` in `register(api)`:
+
+```python
+from labtools.collect import Channel, cached
+
+def _peak(dev, cache, opts):                 # runs on the instrument's worker thread
+    return cached(cache, "peak", dev.peak_search)        # one sweep shared by every quantity of the sample
+
+CHANNELS = [
+    Channel("peak_hz",  "Peak frequency", "Hz",  lambda d, c, o: _peak(d, c, o)[0], group="Peak", default=True),
+    Channel("peak_dbm", "Peak level",     "dBm", lambda d, c, o: _peak(d, c, o)[1], group="Peak", default=True),
+]
+OPTIONS = [("sweep_each", "A new sweep for each sample", 1.0, "bool"),   # (key, label, default, "bool"/"hz"/"num")
+           ("counter_res_hz", "Counter resolution", 10.0, "hz")]
+
+def register(api):
+    ...
+    api.add_collect("hp8563e", CHANNELS, OPTIONS,
+                    hint="A sample is one single sweep — sweep time sets the fastest rate.",
+                    no_step=("emission",), exclude_settings=("trace_data",))
+```
+
+| argument | what it does |
+|---|---|
+| `kind` | the driver kind (as in `add_device`) |
+| `channels` | `Channel(key, label, unit, read, group="Measurements", default=False)`. `read(dev, cache, opts)` returns a number (or `None` / NaN = blank). `cache` is one dict per sample: use `cached(cache, name, fn)` so a sweep or trace is fetched once for all quantities. `opts` holds the collection options. `group` makes a column of check boxes on the card; `default=True` is ticked for a new card |
+| `options` | per-instrument collection options shown on the card: `(key, label, default, type)` with type `"bool"`, `"hz"` or `"num"`; passed to `read` as `opts` |
+| `settings` | `False` hides the automatic settings (quantities and stepping) |
+| `exclude_settings` | option keys to leave out of both lists (big arrays, settings that make no sense to record) |
+| `no_step` | option keys that are recorded but **never stepped** — anything that turns an output, emission or interlock on (the SuperK uses `("emission", "reset_interlock", "format_confirmed")`) |
+| `hint` | one line on the card: what a sample is, how long it takes, anything to set first |
+
+Rules for `read`:
+
+* It runs on the worker thread between polls — no Qt, no `self.call`.
+* Keep it as fast as the instrument allows; the user sees the time per sample with **Test read** and the page
+  warns when the chosen rate is faster than the slowest instrument.
+* Raise only when nothing could be read; one quantity failing should return NaN (it is recorded blank). Five failed
+  samples in a row stop the whole linked collection.
+* Don't change settings the user didn't ask for. If a sample has to (e.g. single-sweep mode), say so in `hint`.
+
+Without `add_collect` an instrument with options still appears (settings only). An instrument with neither
+(the fiber splicer) is not listed. Check what yours offers:
+
+```python
+from labtools.collect import quantities_for, settable_for
+[c.key for c in quantities_for("hp8563e")]       # what can be recorded
+[o.key for o in settable_for("hp8563e")]         # what can be stepped
+```
+
+and add a test that runs `read_sample(dev, quantities_for(kind), 1, {})` against your simulator (see
+`tests/test_collect.py`).
+
+---
+
 ## 9. The simulator (sim.py)
 
 ```python
@@ -396,3 +469,4 @@ For built-in add-ons, the repo's `conftest.py` provides the fixtures `world`, `s
 - [ ] the GUI only talks to the device through `self.call`; fields use `W.bind` with `ui.<role>.*` keys
 - [ ] the simulator answers every command the driver and window send; the tests pass with `--sim`
 - [ ] it works with the other add-ons switched off (check for `None` before using a capability)
+- [ ] Data collection: its measurements declared with `add_collect`; settings that turn anything on are in `no_step`; `read_sample` works against the sim

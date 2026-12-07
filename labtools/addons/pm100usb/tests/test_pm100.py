@@ -37,7 +37,7 @@ def test_common_wavelength_dropdown(world, tmp_path):
     pump(5, lambda: win.hub.has("powermeter"))
     win.open_window("powermeter")
     w = win.windows["powermeter"]
-    pump(7, lambda: w.e_wl.maximum() == 1800)                  # head range (S132C: 700–1800 nm) arrived
+    pump(7, lambda: w.e_wl.minimum() == 700)                   # head range (S132C: 700–1800 nm) arrived (1800 is also the default maximum)
     i = w.c_wl.findData(1310)
     w._pick_wl(i)
     pump(3, lambda: abs(win.hub.device("powermeter").get_wavelength_nm() - 1310) < 1e-6)

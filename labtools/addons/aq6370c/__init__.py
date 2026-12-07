@@ -15,6 +15,8 @@ def _summary(d):
 
 
 def register(api):
+    from .collect import CHANNELS, OPTIONS, HINT
+    api.add_collect("aq6370c", CHANNELS, OPTIONS, hint=HINT)
     api.add_device("aq6370c", AQ6370C, "Yokogawa AQ6370C")
     api.add_role("osa", "Optical spectrum analyzer · AQ6370C", ["aq6370c"], capabilities=("optical_spectrum",),
                  poll_s=5.0, bench_row=True, order=41)

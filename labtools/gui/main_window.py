@@ -20,6 +20,7 @@ from ..settings import default_data_dir
 from . import theme as T
 from . import widgets as W
 from .connections import ConnectionsDialog
+from .pages.collect import CollectPage
 from .pages.overview import OverviewPage
 from .worker import Hub
 from ..addonkit import REGISTRY
@@ -113,6 +114,7 @@ class MainWindow(QMainWindow):
                 import traceback
                 traceback.print_exc()
                 self.hub.emit_log("ADDON", f"{spec.addon}: page {spec.key} failed to build: {e}")
+        self.pages["collect"] = CollectPage(self.hub, settings, self)
         for p in self.pages.values():
             self.stack.addWidget(p)
         self.windows: Dict[str, QMainWindow] = {}
@@ -164,6 +166,7 @@ class MainWindow(QMainWindow):
         m.addAction("Overview", lambda: self.show_page("overview"))
         for spec in self.page_specs:
             m.addAction(spec.label, lambda k=spec.key: self.show_page(k))
+        m.addAction("Data collection", lambda: self.show_page("collect"))
         m = mb.addMenu("Instruments")
         for spec in self.window_specs:
             m.addAction(spec.label.replace(" ↗", ""), lambda k=spec.key: self.open_window(k))
@@ -191,6 +194,13 @@ class MainWindow(QMainWindow):
         m.addAction("Add-on design guide", self.open_guide)
         m = mb.addMenu("Help")
         m.addAction("Settings file location", lambda: W.notice(self, "Settings", f"Auto-saved to:\n{self.settings.path}"))
+        m.addAction("Diagnostics…", self.show_diagnostics)
+
+    def show_diagnostics(self):
+        """Help → Diagnostics: memory, threads, window pauses / recorded freezes, each instrument's polling."""
+        from .help import DiagnosticsDialog
+        self._diag = DiagnosticsDialog(self.hub, self)
+        self._diag.show()
 
     def _build_topbar(self):
         bar = QFrame()
@@ -231,6 +241,7 @@ class MainWindow(QMainWindow):
                 section = spec.section
                 self.nav_rows.append((f"-{section}", section.upper(), None, "sep"))
             self.nav_rows.append((spec.key, spec.label, spec.role, "page"))
+        self.nav_rows += [("-data", "DATA", None, "sep"), ("collect", "Data collection", None, "page")]
         if REGISTRY.windows:
             self.nav_rows.append(("-windows", "INSTRUMENT WINDOWS", None, "sep"))
             for spec in self.window_specs:
@@ -488,6 +499,24 @@ class MainWindow(QMainWindow):
         wait for first (the previous connection closing), waited for in the background."""
         self.connect_found({role: f}, None, remember=True, only=True, on_done=on_done, after=after)
 
+    def reconnect_role(self, role) -> bool:
+        """The Reconnect button on a device's page or window: close the connection and open it again at the same
+        address (the one in use, else the saved one). The instrument itself is not changed. Nothing known → the
+        device finder opens. Returns False if there was nothing to reconnect to."""
+        f = self.hub.found.get(role)
+        if f is None:
+            s = (self.settings.get("roles", {}) or {}).get(role)
+            if isinstance(s, dict) and s.get("address") and s.get("kind") in REGISTRY.drivers:
+                f = saved_found(role, s)
+        if f is None:
+            self.hub.emit_log(role.upper(), "no saved device to reconnect to; pick one in Devices")
+            self.open_finder()
+            return False
+        ev = self.disconnect_role(role) if self.hub.has(role) else None
+        self.hub.emit_log(role.upper(), f"reconnecting to {f.address}…")
+        self.connect_role(role, f, after=ev)
+        return True
+
     def disconnect_role(self, role):
         """Close one role without touching the instrument; returns an Event set when it's closed."""
         ev = self.hub.detach(role, safe=False, wait=False)
@@ -687,6 +716,9 @@ class MainWindow(QMainWindow):
             open_ = w.isVisible()
             w.close()
             self.settings.set(f"ui.windows.{key}.open", open_)
+        for p in self.pages.values():
+            if hasattr(p, "on_app_close"):
+                p.on_app_close()
         self.hub.close_all(safe=False)
         if self.log_window is not None:
             self.log_window.close()

@@ -92,7 +92,7 @@ def test_shell_runs_with_no_addons(app, all_addons, tmp_path):
             s.set(f"addons.enabled.{aid}", False)
         addonkit.load_enabled(s)
         win = MainWindow(s)
-        assert list(win.pages) == ["overview"] and not win.chain
+        assert list(win.pages) == ["overview", "collect"] and not win.chain     # built-in pages only
         win._restarting = True
         win.close()
     finally:

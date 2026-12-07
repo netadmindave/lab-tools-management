@@ -16,6 +16,8 @@ def _summary(d):
 
 
 def register(api):
+    from .collect import CHANNELS, HINT
+    api.add_collect("pm100usb", CHANNELS, hint=HINT)
     api.add_device("pm100usb", PM100USB, "Thorlabs PM100USB")
     api.add_role("powermeter", "Power meter · Thorlabs PM100USB", ["pm100usb"], capabilities=("power_meter",),
                  poll_s=0.5, bench_row=True, order=45)

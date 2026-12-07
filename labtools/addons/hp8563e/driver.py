@@ -102,6 +102,12 @@ OPTIONS = (
 )
 
 
+
+def _hz(f) -> str:
+    """A frequency for CF / SP / FA / FB / RB / VB with full resolution (1 mHz): 100.000037 MHz must not become
+    1.000000e+08 (7 digits = 100 Hz steps at 100 MHz, too coarse for narrow spans)."""
+    return f"{float(f):.3f}".rstrip("0").rstrip(".")
+
 class HP8563E(Device):
     KIND = "hp8563e"
     LABEL = "HP 8563E spectrum analyzer"
@@ -170,12 +176,12 @@ class HP8563E(Device):
         if sweep_time_s is not None:
             self.w("ST AUTO" if not sweep_time_s else f"ST {sweep_time_s:.4f} SC")
 
-    def set_center_hz(self, f): self.w(f"CF {float(f):.6e} HZ")
-    def set_span_hz(self, f): self.w(f"SP {float(f):.6e} HZ")
-    def set_start_stop(self, a, b): self.w(f"FA {a:.6e} HZ"); self.w(f"FB {b:.6e} HZ")
+    def set_center_hz(self, f): self.w(f"CF {_hz(f)} HZ")
+    def set_span_hz(self, f): self.w(f"SP {_hz(f)} HZ")
+    def set_start_stop(self, a, b): self.w(f"FA {_hz(a)} HZ"); self.w(f"FB {_hz(b)} HZ")
     def set_ref_dbm(self, d): self.w(f"RL {float(d):.1f} DM")
-    def set_rbw_hz(self, f): self.w(f"RB {float(f):.6e} HZ")
-    def set_vbw_hz(self, f): self.w(f"VB {float(f):.6e} HZ")
+    def set_rbw_hz(self, f): self.w(f"RB {_hz(f)} HZ")
+    def set_vbw_hz(self, f): self.w(f"VB {_hz(f)} HZ")
     def set_detector(self, mode="POS"): self.w(f"DET {mode}")
     def set_trace_mode(self, mode="CLRW", trace="TRA"): self.w(f"{trace} {mode}")
 

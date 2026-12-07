@@ -143,7 +143,8 @@ class RigolModel(SCPIModel):
         if m:
             item = m.group(1)
             vals = {"FREQUENCY": 25e6, "PERIOD": 40e-9, "VAMP": 0.612, "VMAX": 0.306, "VMIN": -0.306,
-                    "VRMS": 0.216, "VAVG": -0.0012, "RTIME": 13.4e-9}
+                    "VRMS": 0.216, "VAVG": -0.0012, "RTIME": 13.4e-9, "PDUT": 50.0,
+                    "VTOP": 0.3, "VBASE": -0.3}
             return f"{vals.get(item, 9.9e37):.6E}"
         m = re.match(r":WAVEFORM:(\w+)(\?|\s+(\S+))", u)
         if m:

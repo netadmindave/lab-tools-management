@@ -102,6 +102,21 @@ class AddonAPI:
         self.r.references = [x for x in self.r.references if x.role != role]
         self.r.references.append(RefSpec(role, input, mode, status, option, detail, note, self.id))
 
+    def add_collect(self, kind: str, channels=(), options=(), settings: bool = True,
+                    exclude_settings: Iterable[str] = (), hint: str = "", no_step: Iterable[str] = ()) -> None:
+        """How instruments of ``kind`` show up in **Data collection** (see docs/addon-guide.md).
+
+        ``channels`` — measurements a sample can record: ``labtools.collect.Channel(key, label, unit,
+        read(dev, cache, options), group, default)``. ``options`` — this instrument's own collection
+        options: ``(key, label, default, "hz" | "number" | "bool")``. ``settings`` — also offer every
+        readable number / on-off setting of the driver's OPTIONS list (True by default; every writable setting
+        can be stepped either way). ``exclude_settings`` — Opt keys left out of both. ``no_step`` — Opt keys that
+        may be recorded but never changed by a step (emission, interlocks …). ``hint`` — one line shown on the card
+        (timing, what a sample does). Without this call an instrument still appears, with its settings only."""
+        from ..collect import CollectSpec
+        self.r.collect[kind] = CollectSpec(list(channels), list(options), settings, tuple(exclude_settings), hint,
+                                           tuple(no_step))
+
     def add_menu_action(self, menu: str, label: str, fn: Callable[[Any], None]) -> None:
         """An entry in the main menu bar; ``fn(main_window)``."""
         self.r.menu_actions.append((menu, label, fn, self.id))

@@ -66,7 +66,11 @@ class InstrumentWindow(QMainWindow):
                                tip="Connect the instrument saved for this role (nothing connects by itself)")
         self.b_disc = W.button("Disconnect", slot=self._disconnect_clicked,
                                tip="Close the connection; the instrument is left exactly as it is")
+        self.b_reconn = W.button("Reconnect", slot=self._reconnect_clicked,
+                                 tip="Close the connection to this device and open it again at the same address. "
+                                     "The instrument itself is not changed.")
         h.addWidget(self.b_conn)
+        h.addWidget(self.b_reconn)
         h.addWidget(self.b_disc)
         self.conn_pill = W.Pill("not connected")
         self.conn_addr = W.label("", "mono")
@@ -147,6 +151,10 @@ class InstrumentWindow(QMainWindow):
     def _connect_clicked(self):
         if self.main is not None and hasattr(self.main, "connect_saved"):
             self.main.connect_saved(self.ROLE)
+
+    def _reconnect_clicked(self):
+        if self.main is not None and hasattr(self.main, "reconnect_role"):
+            self.main.reconnect_role(self.ROLE)
 
     def _disconnect_clicked(self):
         if self.main is not None and hasattr(self.main, "disconnect_role"):
