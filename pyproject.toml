@@ -6,6 +6,8 @@ build-backend = "setuptools.build_meta"
 name = "labtools"
 version = "0.1.0"
 description = "Lab Tools: modular control of bench instruments (scope, generators, OSA, lasers, power meter) with add-ons"
+license = {text = "BSD-3-Clause"}
+authors = [{name = "Dave Smith"}]
 requires-python = ">=3.9"
 # The shell only. Each add-on lists its own packages in addon.toml; they are pip-installed on first load.
 dependencies = [
